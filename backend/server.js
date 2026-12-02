@@ -459,6 +459,11 @@ async function handleQuestionsSubmit(request, response) {
         const topic = normalizeText(body.topic);
         const trimester = normalizeText(body.trimester);
         const examType = normalizeText(body.examType);
+        const rawQuestionSet = normalizeText(body.questionSet || body.set).replace(/\s+/g, ' ');
+        const setShortMatch = rawQuestionSet.match(/^(?:set\s*)?([a-f1-4])$/i);
+        const questionSet = setShortMatch
+            ? `Set ${setShortMatch[1].toUpperCase()}`
+            : rawQuestionSet.replace(/[^a-zA-Z0-9\s\-]/g, '').slice(0, 24);
         const facultyId = body.facultyId ? Number(body.facultyId) : null;
         const facultyName = normalizeText(body.facultyName);
         const facultyCode = normalizeText(body.facultyCode);
@@ -502,7 +507,7 @@ async function handleQuestionsSubmit(request, response) {
         const primarySolution = normalizedLegacyAssets.find(asset => asset.assetType === 'solution') || null;
         const primaryNote = normalizedLegacyAssets.find(asset => asset.assetType === 'note') || null;
 
-        const rawTokenString = `${courseCode} ${courseName} ${topic} ${facultyName} ${facultyCode}`;
+        const rawTokenString = `${courseCode} ${courseName} ${topic} ${questionSet} ${facultyName} ${facultyCode}`;
         const searchTokens = [...new Set(
             rawTokenString
                 .toLowerCase()
@@ -524,6 +529,7 @@ async function handleQuestionsSubmit(request, response) {
                 topic,
                 trimester,
                 examType,
+                questionSet,
                 facultyId,
                 facultyName,
                 facultyCode,
