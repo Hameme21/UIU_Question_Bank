@@ -3747,6 +3747,260 @@
             color: transparent !important;
         }
 
+        /* Word Document Viewer, Selectable Layer & OCR Results */
+        .qb-word-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            width: 100%;
+            max-width: 860px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.6rem 0.9rem;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            color: #f8fafc;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            box-sizing: border-box;
+        }
+
+        .qb-word-toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .qb-word-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.6rem;
+            border-radius: 9999px;
+            background: rgba(37, 99, 235, 0.22);
+            color: #93c5fd;
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .qb-word-btn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 7px;
+            padding: 0.36rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            transition: all 0.15s ease;
+        }
+
+        .qb-word-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .qb-word-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .qb-word-btn.primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+
+        .qb-word-btn.ocr {
+            background: linear-gradient(135deg, #f37021, #ea580c);
+            border-color: #fb923c;
+            color: #ffffff;
+        }
+
+        .qb-word-btn.active {
+            background: #10b981;
+            border-color: #34d399;
+            color: #ffffff;
+        }
+
+        .qb-word-page-container {
+            width: 100%;
+            max-width: 860px;
+            min-height: 520px;
+            background: #ffffff;
+            color: #111827;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            position: relative;
+            overflow: visible;
+            box-sizing: border-box;
+        }
+
+        .qb-word-text-layer {
+            position: relative;
+            z-index: 2;
+            padding: 2.25rem 2.5rem;
+            font-family: "Calibri", "Segoe UI", system-ui, -apple-system, sans-serif;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #111827;
+            user-select: text;
+            -webkit-user-select: text;
+            cursor: text;
+            word-break: break-word;
+        }
+
+        .qb-word-text-layer ::selection {
+            background: rgba(37, 99, 235, 0.26);
+            color: inherit;
+        }
+
+        .qb-word-text-layer h1, .qb-word-text-layer h2, .qb-word-text-layer h3, .qb-word-text-layer h4 {
+            color: #0f172a;
+            margin: 1rem 0 0.5rem;
+            line-height: 1.3;
+        }
+
+        .qb-word-text-layer p {
+            margin: 0 0 0.75rem;
+        }
+
+        .qb-word-text-layer ul, .qb-word-text-layer ol {
+            margin: 0.4rem 0 0.9rem;
+            padding-left: 1.5rem;
+        }
+
+        .qb-word-text-layer table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.85rem 0;
+            font-size: 0.92em;
+        }
+
+        .qb-word-text-layer th, .qb-word-text-layer td {
+            border: 1px solid #cbd5e1;
+            padding: 0.45rem 0.6rem;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .qb-word-text-layer th {
+            background: #f1f5f9;
+            font-weight: 700;
+        }
+
+        .qb-word-img-card {
+            margin: 1rem 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 0.75rem;
+        }
+
+        .qb-word-img-card img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+            border-radius: 4px;
+            background: #ffffff;
+        }
+
+        .qb-word-img-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed #cbd5e1;
+            flex-wrap: wrap;
+        }
+
+        .qb-word-ocr-trigger {
+            background: #f37021;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.3rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .qb-word-ocr-trigger:hover:not(:disabled) {
+            background: #ea580c;
+        }
+
+        .qb-word-ocr-trigger:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
+        .qb-word-ocr-box {
+            margin-top: 0.6rem;
+            padding: 0.75rem 0.9rem;
+            background: #ffffff;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid #2563eb;
+            border-radius: 6px;
+            color: #0f172a;
+            font-size: 0.92em;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .qb-word-ocr-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.4rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #1d4ed8;
+            user-select: none;
+        }
+
+        .qb-word-extras-box {
+            margin-top: 1.25rem;
+            padding: 0.85rem 1rem;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #f37021;
+            border-radius: 6px;
+        }
+
+        .qb-word-plain-pre {
+            margin: 0;
+            white-space: pre-wrap;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #0f172a;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        @media (max-width: 768px) {
+            .qb-word-text-layer {
+                padding: 1.15rem 1rem;
+            }
+        }
+
         .qb-anno-canvas {
             position: absolute;
             top: 0;
@@ -6439,14 +6693,14 @@
             const orig = paper.originalFilename || '';
             if (orig && orig.includes('.')) {
                 const ext = orig.split('.').pop().toLowerCase();
-                if (['pdf', 'docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'].includes(ext)) {
+                if (['pdf', 'docx', 'doc', 'rtf', 'txt', 'pptx', 'ppt', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'].includes(ext)) {
                     return ext;
                 }
             }
             if (url) {
                 const clean = url.split('?')[0].split('#')[0];
                 const ext = clean.split('.').pop().toLowerCase();
-                if (['pdf', 'docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'].includes(ext)) {
+                if (['pdf', 'docx', 'doc', 'rtf', 'txt', 'pptx', 'ppt', 'xlsx', 'xls', 'png', 'jpg', 'jpeg'].includes(ext)) {
                     return ext;
                 }
             }
@@ -6697,19 +6951,19 @@
             const isNote = type === 'Notes' || paper.materialType === 'note';
 
             if (isNote && (storage.provider === 'google-drive' || storage.provider === 'onedrive' || storage.provider === 'dropbox' || storage.provider === 'box' || !mainPdf.includes('cloudinary.com'))) {
-                downloadLinks += `<button class="btn btn-outline" onclick="openFullBrowserViewerById('${paper.id}')" style="padding:0.45rem 0.85rem; font-size:0.85rem; font-weight:600;"><i class="fas fa-eye"></i> View Note</button>
-                                  <a href="${storage.originalUrl || mainPdf}" target="_blank" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem; background:linear-gradient(135deg, #10b981, #059669); border:none; display:inline-flex; align-items:center; gap:0.4rem; text-decoration:none;"><i class="${storage.icon}"></i> Open in ${storage.provider === 'google-drive' ? 'Drive' : storage.providerName}</a>`;
+                downloadLinks += `<button class="btn btn-outline" onclick="openFullBrowserViewerById('${escapeHtml(paper.id)}')" style="padding:0.45rem 0.85rem; font-size:0.85rem; font-weight:600;"><i class="fas fa-eye"></i> View Note</button>
+                                  <a href="${escapeHtml(storage.originalUrl || mainPdf)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem; background:linear-gradient(135deg, #10b981, #059669); border:none; display:inline-flex; align-items:center; gap:0.4rem; text-decoration:none;"><i class="${storage.icon}"></i> Open in ${storage.provider === 'google-drive' ? 'Drive' : escapeHtml(storage.providerName)}</a>`;
             } else {
                 if (mainPdf) {
                     const mainName = formatPdfDownloadName(paper, false);
-                    downloadLinks += `<button class="btn btn-outline" onclick="openPdfViewer('${mainPdf}', '${paper.course || paper.courseCode} - ${paper.title || paper.topic || paper.type}', false)" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas ${viewMainIcon}"></i> ${viewMainText}</button>
-                                      <button type="button" onclick="forceDownloadFile('${mainPdf}', '${mainName}')" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-download"></i> Download</button>`;
+                    downloadLinks += `<button class="btn btn-outline" onclick="openFullBrowserViewerById('${escapeHtml(paper.id)}', false)" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas ${viewMainIcon}"></i> ${viewMainText}</button>
+                                      <button type="button" onclick="forceDownloadFile('${escapeHtml(mainPdf)}', '${escapeHtml(mainName)}')" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-download"></i> Download</button>`;
                 }
             }
             if (solPdf) {
                 const solName = formatPdfDownloadName(paper, true);
-                downloadLinks += `<button class="btn btn-outline" onclick="openPdfViewer('${solPdf}', '${paper.course || paper.courseCode} - Solution', true)" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-eye"></i> View Solution</button>
-                                  <button type="button" onclick="forceDownloadFile('${solPdf}', '${solName}')" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-download"></i> Download Solution</button>`;
+                downloadLinks += `<button class="btn btn-outline" onclick="openFullBrowserViewerById('${escapeHtml(paper.id)}', true)" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-eye"></i> View Solution</button>
+                                  <button type="button" onclick="forceDownloadFile('${escapeHtml(solPdf)}', '${escapeHtml(solName)}')" class="btn btn-primary" style="padding:0.45rem 0.85rem; font-size:0.85rem;"><i class="fas fa-download"></i> Download Solution</button>`;
             }
             const qSet = getQuestionSet(paper);
             if (type === 'Question' || type === 'Lab') {
@@ -9482,6 +9736,934 @@
         let currentShapeStart = null;
         let currentStrokePoints = [];
         const loadedPdfDocs = {};
+        const loadedWordDocs = {};
+        const loadedExternalScripts = {};
+        let sharedWordOcrWorkerPromise = null;
+        let wordOcrProgressCallback = null;
+
+        function loadExternalScriptOnce(url, globalName) {
+            if (globalName && window[globalName]) return Promise.resolve(window[globalName]);
+            if (loadedExternalScripts[url]) return loadedExternalScripts[url];
+            loadedExternalScripts[url] = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = url;
+                script.async = true;
+                script.crossOrigin = 'anonymous';
+                script.onload = () => resolve(globalName ? window[globalName] : true);
+                script.onerror = () => {
+                    delete loadedExternalScripts[url];
+                    reject(new Error(`Failed to load ${url}`));
+                };
+                document.head.appendChild(script);
+            });
+            return loadedExternalScripts[url];
+        }
+
+        function getWordFileKind(url, paper = null, isSolution = false) {
+            const ext = getPaperFileExtension(paper, isSolution);
+            if (ext === 'docx' || ext === 'doc' || ext === 'rtf') return ext;
+            const clean = String(url || '').split('?')[0].split('#')[0].toLowerCase();
+            if (clean.endsWith('.docx')) return 'docx';
+            if (clean.endsWith('.doc')) return 'doc';
+            if (clean.endsWith('.rtf')) return 'rtf';
+            return null;
+        }
+
+        function sanitizeWordHtml(rawHtml) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(String(rawHtml || ''), 'text/html');
+            const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'FORM', 'INPUT', 'BUTTON', 'TEXTAREA', 'SELECT', 'LINK', 'META', 'BASE', 'SVG', 'MATH']);
+
+            const cleanNode = (node) => {
+                const children = Array.from(node.childNodes);
+                for (const child of children) {
+                    if (child.nodeType === 1) {
+                        const tag = child.tagName.toUpperCase();
+                        if (blockedTags.has(tag)) {
+                            child.remove();
+                            continue;
+                        }
+                        for (const attr of Array.from(child.attributes)) {
+                            const name = attr.name.toLowerCase();
+                            const val = String(attr.value || '').trim();
+                            if (name.startsWith('on') || name === 'srcset' || name === 'formaction' || name === 'style') {
+                                child.removeAttribute(attr.name);
+                                continue;
+                            }
+                            if (name === 'href') {
+                                if (!/^(https?:\/\/|mailto:|#)/i.test(val)) {
+                                    child.removeAttribute(attr.name);
+                                } else {
+                                    child.setAttribute('target', '_blank');
+                                    child.setAttribute('rel', 'noopener noreferrer');
+                                }
+                            } else if (name === 'src') {
+                                const safeRasterData = /^data:image\/(png|jpeg|jpg|gif|webp|bmp);base64,[a-z0-9+/=\s]+$/i.test(val);
+                                const safeHttp = /^https:\/\//i.test(val) || /^blob:/i.test(val);
+                                if (!safeRasterData && !safeHttp) {
+                                    child.remove();
+                                    break;
+                                }
+                            }
+                        }
+                        cleanNode(child);
+                    }
+                }
+            };
+
+            cleanNode(doc.body);
+            return doc.body.innerHTML;
+        }
+
+        async function extractDocxXmlWithJsZip(arrayBuffer) {
+            if (typeof JSZip === 'undefined') {
+                return { fallbackHtml: '', fallbackText: '', extrasText: '', mediaImages: [] };
+            }
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            const parser = new DOMParser();
+
+            const extractParagraphsFromXml = (xmlStr, opts = {}) => {
+                if (!xmlStr) return { textBlocks: [], htmlParts: [] };
+                const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+                const pEls = Array.from(xmlDoc.getElementsByTagName('*')).filter(el => el.localName === 'p');
+                const textBlocks = [];
+                const htmlParts = [];
+
+                for (const p of pEls) {
+                    if (opts.onlyTextBoxOrMath) {
+                        let ancestor = p.parentElement;
+                        let inBox = false;
+                        while (ancestor) {
+                            if (ancestor.localName === 'txbxContent' || ancestor.localName === 'oMath' || ancestor.localName === 'oMathPara') {
+                                inBox = true;
+                                break;
+                            }
+                            ancestor = ancestor.parentElement;
+                        }
+                        if (!inBox) continue;
+                    }
+
+                    let line = '';
+                    const walkRuns = (el) => {
+                        for (const ch of Array.from(el.childNodes)) {
+                            if (ch.nodeType !== 1) continue;
+                            const ln = ch.localName;
+                            if (ln === 't' && (ch.namespaceURI?.includes('wordprocessingml') || ch.namespaceURI?.includes('math') || ch.prefix === 'w' || ch.prefix === 'm')) {
+                                line += ch.textContent || '';
+                            } else if (ln === 'tab') {
+                                line += '\t';
+                            } else if (ln === 'br' || ln === 'cr') {
+                                line += '\n';
+                            } else {
+                                walkRuns(ch);
+                            }
+                        }
+                    };
+                    walkRuns(p);
+                    const trimmed = line.replace(/[ \t]+/g, ' ').trim();
+                    if (trimmed) {
+                        textBlocks.push(trimmed);
+                        htmlParts.push(`<p>${escapeHtml(trimmed).replace(/\n/g, '<br>')}</p>`);
+                    }
+                }
+                return { textBlocks, htmlParts };
+            };
+
+            const mainXmlFile = zip.file('word/document.xml');
+            const mainXml = mainXmlFile ? await mainXmlFile.async('string') : '';
+            const mainParsed = extractParagraphsFromXml(mainXml);
+
+            // Extract text inside Word TextBoxes & Equations (Mammoth skips txbxContent & OMML math!)
+            const boxParsed = extractParagraphsFromXml(mainXml, { onlyTextBoxOrMath: true });
+            const extraSections = [];
+            if (boxParsed.textBlocks.length > 0) {
+                extraSections.push(...boxParsed.textBlocks);
+            }
+
+            // Headers & Footers & Footnotes
+            const extraXmlPaths = Object.keys(zip.files).filter(name =>
+                /^word\/(header\d*|footer\d*|footnotes|endnotes)\.xml$/i.test(name)
+            ).sort();
+            for (const xp of extraXmlPaths) {
+                const xmlStr = await zip.file(xp).async('string');
+                const res = extractParagraphsFromXml(xmlStr);
+                if (res.textBlocks.length > 0) {
+                    extraSections.push(...res.textBlocks);
+                }
+            }
+
+            // Extract embedded raster images from word/media/*
+            const mediaImages = [];
+            const mediaPaths = Object.keys(zip.files).filter(name =>
+                /^word\/media\/.+\.(png|jpe?g|gif|webp|bmp)$/i.test(name)
+            ).sort();
+            for (const mp of mediaPaths) {
+                const ext = mp.split('.').pop().toLowerCase();
+                const mime = ext === 'jpg' ? 'image/jpeg' : `image/${ext}`;
+                const b64 = await zip.file(mp).async('base64');
+                mediaImages.push({
+                    name: mp.split('/').pop(),
+                    dataUrl: `data:${mime};base64,${b64}`
+                });
+            }
+
+            return {
+                fallbackHtml: mainParsed.htmlParts.join('\n') +
+                    mediaImages.map(img => `<img src="${img.dataUrl}" alt="${escapeHtml(img.name)}">`).join('\n'),
+                fallbackText: mainParsed.textBlocks.join('\n\n'),
+                extrasText: Array.from(new Set(extraSections)).join('\n'),
+                mediaImages
+            };
+        }
+
+        function extractLegacyDocText(arrayBuffer) {
+            const bytes = new Uint8Array(arrayBuffer);
+            const dv = new DataView(arrayBuffer);
+            const isOle2 = bytes.length >= 512 &&
+                bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+
+            const collectCleanRuns = (sliceBytes) => {
+                const chunks = [];
+                // Try UTF-16LE runs first (Word 97-2003 Unicode text)
+                let cur = '';
+                for (let i = 0; i + 1 < sliceBytes.length; i += 2) {
+                    const code = sliceBytes[i] | (sliceBytes[i + 1] << 8);
+                    const isPrintable = (code >= 0x20 && code <= 0x7E) || code === 0x09 || code === 0x0A || code === 0x0D || (code >= 0xA0 && code <= 0x024F) || (code >= 0x0980 && code <= 0x09FF);
+                    if (isPrintable) {
+                        cur += (code === 0x0D ? '\n' : String.fromCharCode(code));
+                    } else {
+                        if (cur.trim().length >= 8 && /[a-zA-Z0-9]{2,}/.test(cur)) {
+                            chunks.push(cur.trim());
+                        }
+                        cur = '';
+                    }
+                }
+                if (cur.trim().length >= 8 && /[a-zA-Z0-9]{2,}/.test(cur)) chunks.push(cur.trim());
+
+                // Also scan 1-byte CP1252 runs if UTF-16LE yielded very little
+                if (chunks.join(' ').length < 60) {
+                    let asciiCur = '';
+                    for (let i = 0; i < sliceBytes.length; i++) {
+                        const b = sliceBytes[i];
+                        if ((b >= 0x20 && b <= 0x7E) || b === 0x09 || b === 0x0A || b === 0x0D) {
+                            asciiCur += (b === 0x0D ? '\n' : String.fromCharCode(b));
+                        } else {
+                            if (asciiCur.trim().length >= 10 && /[a-zA-Z]{2,}/.test(asciiCur)) {
+                                chunks.push(asciiCur.trim());
+                            }
+                            asciiCur = '';
+                        }
+                    }
+                    if (asciiCur.trim().length >= 10 && /[a-zA-Z]{2,}/.test(asciiCur)) chunks.push(asciiCur.trim());
+                }
+
+                const noiseRe = /^(Root Entry|WordDocument|0Table|1Table|SummaryInformation|DocumentSummaryInformation|CompObj|Times New Roman|Calibri|Cambria|Arial|Symbol|Wingdings|Normal|Default Paragraph Font|Table Normal|No List|Microsoft Word)$/i;
+                const filtered = Array.from(new Set(chunks.map(c => c.replace(/\u0007/g, '\t').trim())))
+                    .filter(c => c.length >= 4 && !noiseRe.test(c) && !/^bjbj/i.test(c));
+                return filtered.join('\n\n');
+            };
+
+            if (!isOle2) {
+                return collectCleanRuns(bytes);
+            }
+
+            try {
+                const sectorShift = dv.getUint16(30, true);
+                const sectorSize = 1 << (sectorShift >= 9 && sectorShift <= 12 ? sectorShift : 9);
+                const firstDirSector = dv.getInt32(48, true);
+                const fatSectors = [];
+                for (let i = 0; i < 109; i++) {
+                    const s = dv.getInt32(76 + i * 4, true);
+                    if (s >= 0) fatSectors.push(s);
+                }
+                const readSector = (secIdx) => {
+                    const start = (secIdx + 1) * sectorSize;
+                    if (start < 0 || start + sectorSize > bytes.length) return null;
+                    return bytes.subarray(start, start + sectorSize);
+                };
+                const fatEntries = [];
+                for (const fsIdx of fatSectors) {
+                    const sec = readSector(fsIdx);
+                    if (!sec) continue;
+                    const secDv = new DataView(sec.buffer, sec.byteOffset, sec.byteLength);
+                    for (let j = 0; j < sectorSize; j += 4) {
+                        fatEntries.push(secDv.getInt32(j, true));
+                    }
+                }
+                const readStream = (startSec, maxBytes) => {
+                    const parts = [];
+                    let cur = startSec;
+                    let total = 0;
+                    const visited = new Set();
+                    while (cur >= 0 && !visited.has(cur) && total < maxBytes) {
+                        visited.add(cur);
+                        const sec = readSector(cur);
+                        if (!sec) break;
+                        const take = Math.min(sec.length, maxBytes - total);
+                        parts.push(sec.subarray(0, take));
+                        total += take;
+                        cur = fatEntries[cur] ?? -2;
+                    }
+                    const out = new Uint8Array(total);
+                    let offset = 0;
+                    for (const p of parts) {
+                        out.set(p, offset);
+                        offset += p.length;
+                    }
+                    return out;
+                };
+
+                const dirBytes = readStream(firstDirSector, 64 * 1024);
+                let wordDocStart = -1;
+                let wordDocSize = 0;
+                for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+                    const dirDv = new DataView(dirBytes.buffer, dirBytes.byteOffset + off, 128);
+                    const nameLen = Math.min(64, dirDv.getUint16(64, true));
+                    let name = '';
+                    for (let k = 0; k + 1 < nameLen - 2; k += 2) {
+                        name += String.fromCharCode(dirDv.getUint16(k, true));
+                    }
+                    if (name === 'WordDocument') {
+                        wordDocStart = dirDv.getInt32(116, true);
+                        wordDocSize = dirDv.getUint32(120, true);
+                        break;
+                    }
+                }
+
+                if (wordDocStart >= 0 && wordDocSize > 0) {
+                    const wdBytes = readStream(wordDocStart, Math.min(wordDocSize, 6 * 1024 * 1024));
+                    const wdDv = new DataView(wdBytes.buffer, wdBytes.byteOffset, wdBytes.byteLength);
+                    if (wdBytes.length > 0x20 && wdDv.getUint16(0, true) === 0xA5EC) {
+                        const fcMin = wdDv.getUint32(0x18, true);
+                        const fcMac = wdDv.getUint32(0x1C, true);
+                        if (fcMac > fcMin && fcMac <= wdBytes.length) {
+                            const textSlice = wdBytes.subarray(fcMin, fcMac);
+                            const extracted = collectCleanRuns(textSlice);
+                            if (extracted.trim().length > 0) return extracted;
+                        }
+                    }
+                    const fallbackWd = collectCleanRuns(wdBytes);
+                    if (fallbackWd.trim().length > 0) return fallbackWd;
+                }
+            } catch (e) {
+                console.warn('OLE2 .doc stream parse fallback:', e);
+            }
+
+            return collectCleanRuns(bytes);
+        }
+
+        function extractRtfText(rtfStr) {
+            const skipDest = new Set(['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'footer', '*']);
+            let depth = 0;
+            let skipDepth = null;
+            let out = '';
+            const src = String(rtfStr || '');
+            for (let i = 0; i < src.length; i++) {
+                const ch = src[i];
+                if (ch === '{') {
+                    depth++;
+                } else if (ch === '}') {
+                    if (skipDepth !== null && depth <= skipDepth) skipDepth = null;
+                    depth = Math.max(0, depth - 1);
+                } else if (ch === '\\') {
+                    const next = src[i + 1];
+                    if (next === '\\' || next === '{' || next === '}') {
+                        if (skipDepth === null) out += next;
+                        i++;
+                    } else if (next === "'") {
+                        const hex = src.slice(i + 2, i + 4);
+                        if (/^[0-9a-f]{2}$/i.test(hex)) {
+                            if (skipDepth === null) out += String.fromCharCode(parseInt(hex, 16));
+                            i += 3;
+                        }
+                    } else if (next === '*') {
+                        if (skipDepth === null) skipDepth = depth;
+                        i++;
+                    } else {
+                        const m = src.slice(i + 1).match(/^([a-z]+)(-?\d+)?[ ]?/i);
+                        if (m) {
+                            const word = m[1].toLowerCase();
+                            i += m[0].length;
+                            if (skipDest.has(word) && skipDepth === null) {
+                                skipDepth = depth;
+                            } else if (skipDepth === null) {
+                                if (word === 'par' || word === 'line') out += '\n';
+                                else if (word === 'tab') out += '\t';
+                                else if (word === 'u' && m[2]) {
+                                    const code = parseInt(m[2], 10);
+                                    out += String.fromCharCode(code < 0 ? code + 65536 : code);
+                                }
+                            }
+                        }
+                    }
+                } else if (ch !== '\r' && ch !== '\n') {
+                    if (skipDepth === null) out += ch;
+                }
+            }
+            return out.replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        async function getWordOcrWorker(onProgress) {
+            wordOcrProgressCallback = onProgress || null;
+            if (!sharedWordOcrWorkerPromise) {
+                sharedWordOcrWorkerPromise = (async () => {
+                    await loadExternalScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js', 'Tesseract');
+                    if (typeof Tesseract === 'undefined') {
+                        throw new Error('OCR engine failed to initialize.');
+                    }
+                    const worker = await Tesseract.createWorker('eng', 1, {
+                        logger: (m) => {
+                            if (typeof wordOcrProgressCallback === 'function' && m && m.status) {
+                                wordOcrProgressCallback(m);
+                            }
+                        }
+                    });
+                    return worker;
+                })().catch(err => {
+                    sharedWordOcrWorkerPromise = null;
+                    throw err;
+                });
+            }
+            return sharedWordOcrWorkerPromise;
+        }
+
+        async function preprocessImageForOcr(imgSrc) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                if (!String(imgSrc).startsWith('data:') && !String(imgSrc).startsWith('blob:')) {
+                    img.crossOrigin = 'anonymous';
+                }
+                img.onload = () => {
+                    try {
+                        const natW = img.naturalWidth || img.width || 1;
+                        const natH = img.naturalHeight || img.height || 1;
+                        let targetW = natW;
+                        if (natW < 1500) targetW = Math.min(2400, Math.round(natW * Math.min(3, 1600 / natW)));
+                        else if (natW > 2600) targetW = 2600;
+                        const targetH = Math.max(1, Math.round((natH / natW) * targetW));
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, targetW, targetH);
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                        // Grayscale + contrast boost for sharper OCR on pasted screenshots/scans
+                        const imgData = ctx.getImageData(0, 0, targetW, targetH);
+                        const d = imgData.data;
+                        const contrast = 1.32;
+                        for (let i = 0; i < d.length; i += 4) {
+                            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                            const adj = Math.max(0, Math.min(255, ((gray - 128) * contrast) + 128));
+                            d[i] = d[i + 1] = d[i + 2] = adj;
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                        resolve(canvas);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                img.onerror = () => reject(new Error('Could not load image for OCR.'));
+                img.src = imgSrc;
+            });
+        }
+
+        async function runWordImageOcr(imgSrc, onProgress) {
+            const canvas = await preprocessImageForOcr(imgSrc);
+            const worker = await getWordOcrWorker(onProgress);
+            const result = await worker.recognize(canvas);
+            return cleanPdfText(result?.data?.text || '');
+        }
+
+        async function loadAndParseWordDocument(url, kind) {
+            if (loadedWordDocs[url]) return loadedWordDocs[url];
+
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status} while loading Word document.`);
+            const arrayBuffer = await resp.arrayBuffer();
+            const headerBytes = new Uint8Array(arrayBuffer.slice(0, 8));
+            const isPkZip = headerBytes[0] === 0x50 && headerBytes[1] === 0x4B;
+            const isRtfHeader = String.fromCharCode(...headerBytes.slice(0, 5)) === '{\\rtf';
+
+            let detectedKind = kind;
+            if (isPkZip) detectedKind = 'docx';
+            else if (isRtfHeader) detectedKind = 'rtf';
+
+            if (detectedKind === 'docx') {
+                let rawHtml = '';
+                let mammothSuccess = false;
+                try {
+                    await loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js', 'mammoth');
+                    if (typeof mammoth !== 'undefined' && typeof mammoth.convertToHtml === 'function') {
+                        const res = await mammoth.convertToHtml({ arrayBuffer });
+                        rawHtml = res.value || '';
+                        mammothSuccess = Boolean(rawHtml.trim());
+                    }
+                } catch (mamErr) {
+                    console.warn('Mammoth CDN fallback to JSZip XML extractor:', mamErr);
+                }
+
+                const xmlExtras = await extractDocxXmlWithJsZip(arrayBuffer);
+                if (!mammothSuccess) {
+                    rawHtml = xmlExtras.fallbackHtml;
+                }
+
+                const safeHtml = sanitizeWordHtml(rawHtml);
+                const tmp = document.createElement('div');
+                tmp.innerHTML = safeHtml;
+                const nativeBodyText = cleanPdfText(tmp.innerText || tmp.textContent || xmlExtras.fallbackText || '');
+
+                // Include any TextBox/Equation/Header text missed by Mammoth
+                const extrasLines = (xmlExtras.extrasText || '')
+                    .split('\n')
+                    .map(l => l.trim())
+                    .filter(l => l && !nativeBodyText.includes(l));
+
+                const parsed = {
+                    kind: 'docx',
+                    html: safeHtml,
+                    extrasLines,
+                    nativeText: cleanPdfText([nativeBodyText, ...extrasLines].filter(Boolean).join('\n\n')),
+                    ocrByImageIndex: {},
+                    isLegacyNotice: false
+                };
+                loadedWordDocs[url] = parsed;
+                return parsed;
+            }
+
+            if (detectedKind === 'rtf') {
+                const rawStr = new TextDecoder('utf-8', { fatal: false }).decode(arrayBuffer);
+                const text = cleanPdfText(extractRtfText(rawStr));
+                const html = text
+                    ? text.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')
+                    : '<p class="text-muted">No readable text found in RTF document.</p>';
+                const parsed = {
+                    kind: 'rtf',
+                    html,
+                    extrasLines: [],
+                    nativeText: text,
+                    ocrByImageIndex: {},
+                    isLegacyNotice: false
+                };
+                loadedWordDocs[url] = parsed;
+                return parsed;
+            }
+
+            // Legacy binary .doc
+            const docText = cleanPdfText(extractLegacyDocText(arrayBuffer));
+            const html = docText
+                ? docText.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('')
+                : '<p>Could not extract text directly from this legacy binary <code>.doc</code> file. Use <strong>Original Preview</strong> or <strong>OCR Image / Screenshot</strong> below to capture &amp; copy text.</p>';
+            const parsed = {
+                kind: 'doc',
+                html,
+                extrasLines: [],
+                nativeText: docText,
+                ocrByImageIndex: {},
+                isLegacyNotice: true
+            };
+            loadedWordDocs[url] = parsed;
+            return parsed;
+        }
+
+        function buildWordCombinedCopyText(wordData) {
+            if (!wordData) return '';
+            const parts = [];
+            if (wordData.nativeText) parts.push(wordData.nativeText);
+            const ocrEntries = Object.keys(wordData.ocrByImageIndex || {})
+                .sort((a, b) => Number(a) - Number(b))
+                .map(k => wordData.ocrByImageIndex[k])
+                .filter(Boolean);
+            if (ocrEntries.length > 0) {
+                parts.push(ocrEntries.join('\n\n'));
+            }
+            return cleanPdfText(parts.join('\n\n'));
+        }
+
+        async function copyPlainTextToClipboard(text, successMsg = 'Text copied to clipboard!') {
+            const clean = cleanPdfText(text);
+            if (!clean) {
+                showToast('No text available to copy yet.', 'info');
+                return false;
+            }
+            try {
+                await navigator.clipboard.writeText(clean);
+                showToast(successMsg, 'success');
+                return true;
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = clean;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg, 'success');
+                return true;
+            }
+        }
+
+        async function renderWordDocumentInPane({
+            wrapper,
+            iframeWrapper,
+            docUrl,
+            wordKind,
+            tab,
+            renderToken,
+            isSecondary = false
+        }) {
+            wrapper.style.display = 'flex';
+            iframeWrapper.style.display = 'none';
+            wrapper.innerHTML = `<div style="color:white; padding:2rem; display:flex; align-items:center; gap:0.6rem;"><i class="fas fa-spinner fa-spin"></i> Loading Word Document &amp; Preparing OCR Copy Engine...</div>`;
+
+            const wordData = await loadAndParseWordDocument(docUrl, wordKind);
+            if (!isSecondary && renderToken !== currentRenderToken) return;
+
+            if (!isSecondary) {
+                tab.totalPages = 1;
+                document.getElementById('qbTotalPagesNum').innerText = '1';
+                document.getElementById('qbCurrentPageNum').innerText = '1';
+            }
+
+            wrapper.innerHTML = '';
+
+            // Sticky Word Action Bar (Copy All, OCR Images, Text Mode, Preview Toggle)
+            const toolbar = document.createElement('div');
+            toolbar.className = 'qb-word-toolbar';
+            toolbar.innerHTML = `
+                <div class="qb-word-toolbar-group">
+                    <span class="qb-word-badge"><i class="fas fa-file-word"></i> WORD .${escapeHtml(wordData.kind.toUpperCase())}</span>
+                    <span class="qb-word-meta-count" style="font-size:0.75rem; color:#94a3b8;"></span>
+                </div>
+                <div class="qb-word-toolbar-group">
+                    <button type="button" class="qb-word-btn primary" data-action="copy-all" title="Copy all extracted text (document + OCR)">
+                        <i class="fas fa-copy"></i> <span>Copy All Text</span>
+                    </button>
+                    <button type="button" class="qb-word-btn ocr" data-action="ocr-all" style="display:none;" title="Run OCR on embedded images inside this Word file">
+                        <i class="fas fa-eye"></i> <span>OCR Images</span>
+                    </button>
+                    <button type="button" class="qb-word-btn" data-action="toggle-paste-ocr" title="Paste a screenshot (Ctrl+V) or pick an image to extract text via OCR">
+                        <i class="fas fa-crop-alt"></i> <span>Screenshot OCR</span>
+                    </button>
+                    <button type="button" class="qb-word-btn ${tab.wordPlainTextMode ? 'active' : ''}" data-action="toggle-plain" title="Switch between formatted document and plain selectable text">
+                        <i class="fas fa-align-left"></i> <span>${tab.wordPlainTextMode ? 'Formatted View' : 'Plain Text'}</span>
+                    </button>
+                    ${!isSecondary ? `<button type="button" class="qb-word-btn" data-action="preview-iframe" title="Open original layout in Google Docs Viewer">
+                        <i class="fas fa-external-link-square-alt"></i> <span>Original Layout</span>
+                    </button>` : ''}
+                </div>
+            `;
+            wrapper.appendChild(toolbar);
+
+            // Collapsible Screenshot / Image Paste OCR Box
+            const pasteOcrPanel = document.createElement('div');
+            pasteOcrPanel.style.cssText = 'display:none; width:100%; max-width:860px; background:rgba(15,23,42,0.92); border:1px solid rgba(243,112,33,0.45); border-radius:10px; padding:0.9rem 1rem; color:#f8fafc; box-sizing:border-box;';
+            pasteOcrPanel.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem; flex-wrap:wrap;">
+                    <strong style="font-size:0.84rem; color:#fb923c;"><i class="fas fa-magic"></i> Screenshot / Image OCR for Word</strong>
+                    <div style="display:flex; gap:0.4rem;">
+                        <input type="file" accept="image/*" style="display:none;" class="qb-word-ocr-file-input">
+                        <button type="button" class="qb-word-btn" data-action="pick-ocr-image"><i class="fas fa-upload"></i> Upload Image</button>
+                        <button type="button" class="qb-word-btn" data-action="close-paste-ocr">&times;</button>
+                    </div>
+                </div>
+                <div class="qb-word-paste-zone" tabindex="0" style="border:2px dashed rgba(148,163,184,0.45); border-radius:8px; padding:0.9rem; text-align:center; font-size:0.8rem; color:#cbd5e1; cursor:pointer; outline:none;">
+                    Click here and press <strong>Ctrl+V</strong> to paste any screenshot, or drag &amp; drop an image to extract copyable text with OCR.
+                </div>
+                <div class="qb-word-paste-ocr-status" style="font-size:0.78rem; color:#93c5fd; margin-top:0.5rem; display:none;"></div>
+                <div class="qb-word-paste-ocr-output" style="display:none; margin-top:0.6rem; background:#ffffff; color:#0f172a; border-radius:6px; padding:0.75rem; white-space:pre-wrap; user-select:text; font-size:0.85rem; line-height:1.5;"></div>
+            `;
+            wrapper.appendChild(pasteOcrPanel);
+
+            // Main Selectable Word Sheet Container
+            const scaleFactor = Math.max(0.6, Math.min(2.0, (tab.zoom || 2.0) / 1.6));
+            const pageContainer = document.createElement('div');
+            pageContainer.className = 'qb-page-container qb-word-page-container';
+            pageContainer.dataset.pageNum = '1';
+            pageContainer.dataset.displayScale = '1';
+            pageContainer.style.maxWidth = `${Math.round(860 * scaleFactor)}px`;
+
+            const textLayer = document.createElement('div');
+            textLayer.className = 'qb-word-text-layer';
+            textLayer.dataset.pageNum = '1';
+            textLayer.style.fontSize = `${Math.max(13, Math.round(16 * scaleFactor))}px`;
+
+            if (wordData.isLegacyNotice) {
+                const notice = document.createElement('div');
+                notice.style.cssText = 'margin-bottom:1rem; padding:0.7rem 0.9rem; background:#fff7ed; border:1px solid #fed7aa; border-left:4px solid #f37021; border-radius:6px; font-size:0.85rem; color:#9a3412;';
+                notice.innerHTML = '<strong>Legacy .DOC extracted text:</strong> Select and copy any text below. For full tables/images from an older <code>.doc</code> file, click <strong>Original Layout</strong> above or use <strong>Screenshot OCR</strong>.';
+                textLayer.appendChild(notice);
+            }
+
+            if (tab.wordPlainTextMode) {
+                const pre = document.createElement('pre');
+                pre.className = 'qb-word-plain-pre';
+                pre.textContent = buildWordCombinedCopyText(wordData) || 'No text content found in this Word document.';
+                textLayer.appendChild(pre);
+            } else {
+                const bodyFragment = document.createElement('div');
+                bodyFragment.innerHTML = wordData.html || '<p>No readable body text detected in this Word file.</p>';
+
+                // Wrap every embedded image with an inline OCR card
+                const imgs = Array.from(bodyFragment.querySelectorAll('img'));
+                imgs.forEach((imgEl, imgIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'qb-word-img-card';
+                    const imgClone = imgEl.cloneNode(true);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'qb-word-img-actions';
+                    actions.innerHTML = `
+                        <span style="font-size:0.75rem; color:#475569; font-weight:600;"><i class="fas fa-image"></i> Embedded Image #${imgIdx + 1}</span>
+                        <div style="display:flex; gap:0.4rem; align-items:center;">
+                            <button type="button" class="qb-word-ocr-trigger" data-img-idx="${imgIdx}">
+                                <i class="fas fa-magic"></i> <span>Extract Text (OCR)</span>
+                            </button>
+                            <button type="button" class="qb-word-btn" data-copy-img-ocr="${imgIdx}" style="background:#e2e8f0; color:#0f172a; border-color:#cbd5e1; display:none; padding:0.25rem 0.6rem; font-size:0.75rem;">
+                                <i class="fas fa-copy"></i> Copy OCR
+                            </button>
+                        </div>
+                    `;
+
+                    const ocrBox = document.createElement('div');
+                    ocrBox.className = 'qb-word-ocr-box';
+                    ocrBox.dataset.ocrImgIdx = String(imgIdx);
+                    const cachedOcr = wordData.ocrByImageIndex[imgIdx];
+                    if (cachedOcr !== undefined) {
+                        ocrBox.style.display = 'block';
+                        ocrBox.innerHTML = `<div class="qb-word-ocr-box-header"><span><i class="fas fa-check-circle" style="color:#16a34a;"></i> OCR Extracted Text</span></div><div class="qb-word-ocr-text">${escapeHtml(cachedOcr || '(No readable text detected in this image)')}</div>`;
+                        if (cachedOcr) actions.querySelector(`[data-copy-img-ocr="${imgIdx}"]`).style.display = 'inline-flex';
+                    } else {
+                        ocrBox.style.display = 'none';
+                    }
+
+                    card.appendChild(imgClone);
+                    card.appendChild(actions);
+                    card.appendChild(ocrBox);
+                    imgEl.replaceWith(card);
+                });
+
+                textLayer.appendChild(bodyFragment);
+
+                if (wordData.extrasLines && wordData.extrasLines.length > 0) {
+                    const extrasBox = document.createElement('div');
+                    extrasBox.className = 'qb-word-extras-box';
+                    extrasBox.innerHTML = `<div style="font-size:0.78rem; font-weight:700; color:#c2410c; margin-bottom:0.45rem;"><i class="fas fa-vector-square"></i> Text Boxes, Equations &amp; Headers Extracted</div><div>${wordData.extrasLines.map(l => `<p style="margin:0 0 0.35rem;">${escapeHtml(l)}</p>`).join('')}</div>`;
+                    textLayer.appendChild(extrasBox);
+                }
+            }
+
+            const annoCanvas = document.createElement('canvas');
+            annoCanvas.className = 'qb-anno-canvas';
+            annoCanvas.dataset.pageNum = '1';
+            annoCanvas.dataset.scale = String(window.devicePixelRatio || 1);
+
+            pageContainer.appendChild(textLayer);
+            pageContainer.appendChild(annoCanvas);
+            wrapper.appendChild(pageContainer);
+
+            const syncWordAnnoCanvas = () => {
+                const dpr = window.devicePixelRatio || 1;
+                const w = Math.max(1, pageContainer.offsetWidth);
+                const h = Math.max(1, pageContainer.offsetHeight);
+                annoCanvas.width = Math.round(w * dpr);
+                annoCanvas.height = Math.round(h * dpr);
+                annoCanvas.style.width = `${w}px`;
+                annoCanvas.style.height = `${h}px`;
+                annoCanvas.dataset.scale = String(dpr);
+                setupAnnotationCanvasEvents(annoCanvas, 1, dpr);
+                drawPageAnnotations(annoCanvas, 1, dpr);
+            };
+            requestAnimationFrame(syncWordAnnoCanvas);
+
+            const updateToolbarMeta = () => {
+                const imgsCount = pageContainer.querySelectorAll('.qb-word-img-card img').length;
+                const combined = buildWordCombinedCopyText(wordData);
+                const wordsCount = combined ? combined.split(/\s+/).filter(Boolean).length : 0;
+                const metaEl = toolbar.querySelector('.qb-word-meta-count');
+                if (metaEl) {
+                    metaEl.textContent = `${wordsCount} words${imgsCount ? ` · ${imgsCount} image${imgsCount === 1 ? '' : 's'}` : ''}`;
+                }
+                const ocrAllBtn = toolbar.querySelector('[data-action="ocr-all"]');
+                if (ocrAllBtn) {
+                    ocrAllBtn.style.display = imgsCount > 0 ? 'inline-flex' : 'none';
+                    const doneCount = Object.keys(wordData.ocrByImageIndex || {}).length;
+                    const labelSpan = ocrAllBtn.querySelector('span');
+                    if (labelSpan) {
+                        labelSpan.textContent = doneCount >= imgsCount && imgsCount > 0 ? `OCR Complete (${imgsCount})` : `OCR Images (${imgsCount})`;
+                    }
+                }
+            };
+            updateToolbarMeta();
+
+            const runOcrForCardIndex = async (idx, triggerBtn) => {
+                const card = pageContainer.querySelectorAll('.qb-word-img-card')[idx];
+                if (!card) return;
+                const imgEl = card.querySelector('img');
+                const ocrBox = card.querySelector('.qb-word-ocr-box');
+                const copyBtn = card.querySelector(`[data-copy-img-ocr="${idx}"]`);
+                if (!imgEl || !ocrBox) return;
+
+                if (triggerBtn) {
+                    triggerBtn.disabled = true;
+                    triggerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Scanning OCR...</span>';
+                }
+                ocrBox.style.display = 'block';
+                ocrBox.innerHTML = '<div class="qb-word-ocr-box-header"><span><i class="fas fa-spinner fa-spin"></i> Running OCR on image...</span></div>';
+
+                try {
+                    const extracted = await runWordImageOcr(imgEl.src, (m) => {
+                        if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                            const pct = Math.round(m.progress * 100);
+                            if (triggerBtn) triggerBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>OCR ${pct}%</span>`;
+                        }
+                    });
+                    wordData.ocrByImageIndex[idx] = extracted;
+                    ocrBox.innerHTML = `<div class="qb-word-ocr-box-header"><span><i class="fas fa-check-circle" style="color:#16a34a;"></i> OCR Extracted Text</span></div><div class="qb-word-ocr-text">${escapeHtml(extracted || '(No readable text detected in this image)')}</div>`;
+                    if (copyBtn) copyBtn.style.display = extracted ? 'inline-flex' : 'none';
+                    if (triggerBtn) {
+                        triggerBtn.disabled = false;
+                        triggerBtn.innerHTML = '<i class="fas fa-redo"></i> <span>Re-run OCR</span>';
+                    }
+                    updateToolbarMeta();
+                    requestAnimationFrame(syncWordAnnoCanvas);
+                } catch (ocrErr) {
+                    console.error('Word image OCR failed:', ocrErr);
+                    ocrBox.innerHTML = `<div style="color:#dc2626; font-size:0.8rem;">OCR failed: ${escapeHtml(ocrErr.message)}</div>`;
+                    if (triggerBtn) {
+                        triggerBtn.disabled = false;
+                        triggerBtn.innerHTML = '<i class="fas fa-magic"></i> <span>Retry OCR</span>';
+                    }
+                }
+            };
+
+            pageContainer.querySelectorAll('.qb-word-ocr-trigger').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.imgIdx);
+                    runOcrForCardIndex(idx, btn);
+                });
+            });
+
+            pageContainer.querySelectorAll('[data-copy-img-ocr]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.getAttribute('data-copy-img-ocr'));
+                    copyPlainTextToClipboard(wordData.ocrByImageIndex[idx] || '', 'OCR text copied!');
+                });
+            });
+
+            toolbar.querySelector('[data-action="copy-all"]')?.addEventListener('click', () => {
+                copyPlainTextToClipboard(buildWordCombinedCopyText(wordData), 'Copied all Word text to clipboard!');
+            });
+
+            toolbar.querySelector('[data-action="toggle-plain"]')?.addEventListener('click', () => {
+                tab.wordPlainTextMode = !tab.wordPlainTextMode;
+                if (isSecondary) renderSecondaryPaneDocument(tab);
+                else renderActiveTabDocument();
+            });
+
+            toolbar.querySelector('[data-action="preview-iframe"]')?.addEventListener('click', () => {
+                tab.forceIframePreview = true;
+                renderActiveTabDocument();
+            });
+
+            const ocrAllBtn = toolbar.querySelector('[data-action="ocr-all"]');
+            const runOcrAllEmbeddedImages = async () => {
+                const cards = Array.from(pageContainer.querySelectorAll('.qb-word-img-card'));
+                if (cards.length === 0) return;
+                if (ocrAllBtn) {
+                    ocrAllBtn.disabled = true;
+                    ocrAllBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>Scanning 0/${cards.length}...</span>`;
+                }
+                for (let idx = 0; idx < cards.length; idx++) {
+                    if (!isSecondary && renderToken !== currentRenderToken) break;
+                    if (ocrAllBtn) ocrAllBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>OCR ${idx + 1}/${cards.length}...</span>`;
+                    const trig = cards[idx].querySelector('.qb-word-ocr-trigger');
+                    await runOcrForCardIndex(idx, trig);
+                }
+                if (ocrAllBtn) {
+                    ocrAllBtn.disabled = false;
+                    ocrAllBtn.innerHTML = `<i class="fas fa-check-circle"></i> <span>OCR Complete (${cards.length})</span>`;
+                }
+                updateToolbarMeta();
+                showToast(`OCR finished for ${cards.length} image(s)!`, 'success');
+            };
+            ocrAllBtn?.addEventListener('click', runOcrAllEmbeddedImages);
+
+            // Screenshot / Image Paste OCR wiring
+            const pasteZone = pasteOcrPanel.querySelector('.qb-word-paste-zone');
+            const pasteStatus = pasteOcrPanel.querySelector('.qb-word-paste-ocr-status');
+            const pasteOutput = pasteOcrPanel.querySelector('.qb-word-paste-ocr-output');
+            const pasteFileInp = pasteOcrPanel.querySelector('.qb-word-ocr-file-input');
+
+            const processPastedOcrFile = async (file) => {
+                if (!file || !file.type.startsWith('image/')) {
+                    showToast('Please paste or upload a valid image file.', 'warning');
+                    return;
+                }
+                pasteStatus.style.display = 'block';
+                pasteStatus.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running OCR on pasted screenshot...';
+                pasteOutput.style.display = 'none';
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const txt = await runWordImageOcr(ev.target.result, (m) => {
+                            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+                                pasteStatus.innerHTML = `<i class="fas fa-spinner fa-spin"></i> OCR recognizing text (${Math.round(m.progress * 100)}%)...`;
+                            }
+                        });
+                        pasteStatus.innerHTML = `<i class="fas fa-check-circle" style="color:#10b981;"></i> OCR Complete! <button type="button" class="qb-word-btn primary" style="margin-left:0.5rem; padding:0.2rem 0.55rem;" data-copy-paste-ocr="1"><i class="fas fa-copy"></i> Copy Text</button>`;
+                        pasteStatus.querySelector('[data-copy-paste-ocr]')?.addEventListener('click', () => copyPlainTextToClipboard(txt, 'OCR text copied!'));
+                        pasteOutput.style.display = 'block';
+                        pasteOutput.textContent = txt || '(No readable text detected in image)';
+                        requestAnimationFrame(syncWordAnnoCanvas);
+                    } catch (err) {
+                        pasteStatus.innerHTML = `<span style="color:#f87171;">OCR Error: ${escapeHtml(err.message)}</span>`;
+                    }
+                };
+                reader.readAsDataURL(file);
+            };
+
+            toolbar.querySelector('[data-action="toggle-paste-ocr"]')?.addEventListener('click', () => {
+                const isHidden = pasteOcrPanel.style.display === 'none';
+                pasteOcrPanel.style.display = isHidden ? 'block' : 'none';
+                if (isHidden) pasteZone?.focus();
+            });
+            pasteOcrPanel.querySelector('[data-action="close-paste-ocr"]')?.addEventListener('click', () => {
+                pasteOcrPanel.style.display = 'none';
+            });
+            pasteOcrPanel.querySelector('[data-action="pick-ocr-image"]')?.addEventListener('click', () => pasteFileInp?.click());
+            pasteFileInp?.addEventListener('change', () => {
+                if (pasteFileInp.files?.[0]) processPastedOcrFile(pasteFileInp.files[0]);
+            });
+            pasteZone?.addEventListener('paste', (e) => {
+                const items = Array.from(e.clipboardData?.items || []);
+                const imgItem = items.find(i => i.type.startsWith('image/'));
+                if (imgItem) {
+                    e.preventDefault();
+                    processPastedOcrFile(imgItem.getAsFile());
+                }
+            });
+            pasteZone?.addEventListener('dragover', (e) => { e.preventDefault(); pasteZone.style.borderColor = '#f37021'; });
+            pasteZone?.addEventListener('dragleave', () => { pasteZone.style.borderColor = 'rgba(148,163,184,0.45)'; });
+            pasteZone?.addEventListener('drop', (e) => {
+                e.preventDefault();
+                pasteZone.style.borderColor = 'rgba(148,163,184,0.45)';
+                if (e.dataTransfer?.files?.[0]) processPastedOcrFile(e.dataTransfer.files[0]);
+            });
+
+            if (!isSecondary) setAnnotationTool(currentAnnotationTool);
+
+            // Auto-OCR scanned Word files (minimal native text + embedded images)
+            const totalImgs = pageContainer.querySelectorAll('.qb-word-img-card img').length;
+            if (!tab.wordPlainTextMode && totalImgs > 0 && (wordData.nativeText || '').length < 80 && Object.keys(wordData.ocrByImageIndex || {}).length === 0) {
+                runOcrAllEmbeddedImages();
+            }
+        }
 
         function getSavedAnnotationsKey(tabId) {
             return `qb_anno_${tabId}`;
@@ -9801,30 +10983,60 @@
                 mobileOpenExtBtn.title = `Open on ${storage.provider === 'google-drive' ? 'Drive' : storage.providerName}`;
             }
 
+            // Render Word documents (.docx, .doc, .rtf) directly with full text selection & OCR unless hosted in an external Drive viewer or forced to iframe preview
+            const wordKind = getWordFileKind(pdfUrl, activeTab.paper, activeTab.isShowingSolution);
+            const isCloudDriveLink = storage.provider === 'google-drive' || storage.provider === 'onedrive' || storage.provider === 'dropbox' || storage.provider === 'box';
+
+            if (wordKind && !isCloudDriveLink && !activeTab.forceIframePreview) {
+                try {
+                    await renderWordDocumentInPane({
+                        wrapper,
+                        iframeWrapper,
+                        docUrl: pdfUrl,
+                        wordKind,
+                        tab: activeTab,
+                        renderToken,
+                        isSecondary: false
+                    });
+                    return;
+                } catch (wordErr) {
+                    console.warn('Direct Word + OCR rendering fell back to embedded viewer:', wordErr);
+                    if (renderToken !== currentRenderToken) return;
+                }
+            }
+
             // Check if document is external cloud storage or office document
-            const isExternalDriveOrOffice = storage.provider === 'google-drive' || 
-                                           storage.provider === 'onedrive' || 
-                                           storage.provider === 'dropbox' || 
-                                           storage.provider === 'box' || 
+            const isExternalDriveOrOffice = isCloudDriveLink ||
                                            storage.provider === 'office' ||
+                                           Boolean(wordKind) ||
                                            (/\.(pptx?|docx?|xlsx?)($|\?)/i.test(pdfUrl)) ||
                                            (!pdfUrl.includes('cloudinary.com') && !/\.pdf($|\?)/i.test(pdfUrl));
 
             if (isExternalDriveOrOffice) {
-                if (storage.canEmbed) {
+                if (storage.canEmbed || wordKind) {
                     wrapper.style.display = 'none';
                     iframeWrapper.style.display = 'flex';
                     if (iframeBanner) {
                         iframeBanner.style.display = 'flex';
                         if (bannerText) {
-                            bannerText.innerHTML = `<i class="${storage.icon}" style="color:#10b981; font-size:1.15rem;"></i> <span>Hosted on <strong>${storage.providerName}</strong></span>`;
+                            const backBtnHtml = (wordKind && !isCloudDriveLink && activeTab.forceIframePreview)
+                                ? ` <button type="button" id="qbWordBackToOcrBtn" class="btn btn-outline" style="padding:0.2rem 0.6rem; font-size:0.75rem; margin-left:0.5rem; border-color:var(--orange); color:var(--orange); font-weight:600;"><i class="fas fa-magic"></i> OCR &amp; Copy View</button>`
+                                : '';
+                            bannerText.innerHTML = `<i class="${storage.icon}" style="color:#10b981; font-size:1.15rem;"></i> <span>Hosted on <strong>${escapeHtml(storage.providerName)}</strong></span>${backBtnHtml}`;
+                            const backBtn = document.getElementById('qbWordBackToOcrBtn');
+                            if (backBtn) {
+                                backBtn.addEventListener('click', () => {
+                                    activeTab.forceIframePreview = false;
+                                    renderActiveTabDocument();
+                                });
+                            }
                         }
                         if (bannerLink) {
                             bannerLink.href = extUrl;
-                            bannerLink.innerHTML = `<i class="fas fa-external-link-alt"></i> Open in ${storage.provider === 'google-drive' ? 'Drive' : storage.providerName}`;
+                            bannerLink.innerHTML = `<i class="fas fa-external-link-alt"></i> Open in ${storage.provider === 'google-drive' ? 'Drive' : escapeHtml(storage.providerName)}`;
                         }
                     }
-                    iframe.src = storage.embedUrl;
+                    iframe.src = storage.canEmbed ? storage.embedUrl : `https://docs.google.com/gview?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
                     activeTab.totalPages = 1;
                     document.getElementById('qbTotalPagesNum').innerText = '1';
                     document.getElementById('qbCurrentPageNum').innerText = '1';
@@ -10112,7 +11324,7 @@
             });
 
             const annoCanvases = document.querySelectorAll('.qb-anno-canvas');
-            const textLayers = document.querySelectorAll('.qb-pdf-text-layer');
+            const textLayers = document.querySelectorAll('.qb-pdf-text-layer, .qb-word-text-layer');
 
             annoCanvases.forEach(c => {
                 if (tool === 'select') {
@@ -10897,7 +12109,12 @@
                 const pdfCanvas = container.querySelector('.qb-pdf-page-canvas');
                 const annoCanvas = container.querySelector('.qb-anno-canvas');
 
-                if (!pdfCanvas) return;
+                if (!pdfCanvas) {
+                    if (container.classList.contains('qb-word-page-container')) {
+                        showToast('Word annotations auto-save in browser. Use "Copy All Text" to copy Word text!', 'info');
+                    }
+                    return;
+                }
 
                 const exportCanvas = document.createElement('canvas');
                 exportCanvas.width = pdfCanvas.width;
@@ -11122,18 +12339,36 @@
             }
 
             const storage = detectExternalStorage(pdfUrl);
-            const isExternalDriveOrOffice = storage.provider === 'google-drive' || 
-                                           storage.provider === 'onedrive' || 
-                                           storage.provider === 'dropbox' || 
-                                           storage.provider === 'box' || 
+            const wordKind = getWordFileKind(pdfUrl, tab.paper, tab.isShowingSolution);
+            const isCloudDriveLink = storage.provider === 'google-drive' || storage.provider === 'onedrive' || storage.provider === 'dropbox' || storage.provider === 'box';
+
+            if (wordKind && !isCloudDriveLink && !tab.forceIframePreview) {
+                try {
+                    await renderWordDocumentInPane({
+                        wrapper,
+                        iframeWrapper,
+                        docUrl: pdfUrl,
+                        wordKind,
+                        tab,
+                        renderToken: currentRenderToken,
+                        isSecondary: true
+                    });
+                    return;
+                } catch (wordErr) {
+                    console.warn('Secondary pane Word render fallback:', wordErr);
+                }
+            }
+
+            const isExternalDriveOrOffice = isCloudDriveLink ||
                                            storage.provider === 'office' ||
+                                           Boolean(wordKind) ||
                                            (/\.(pptx?|docx?|xlsx?)($|\?)/i.test(pdfUrl)) ||
                                            (!pdfUrl.includes('cloudinary.com') && !/\.pdf($|\?)/i.test(pdfUrl));
 
             if (isExternalDriveOrOffice) {
                 wrapper.style.display = 'none';
                 iframeWrapper.style.display = 'flex';
-                iframe.src = storage.embedUrl;
+                iframe.src = storage.canEmbed ? storage.embedUrl : `https://docs.google.com/gview?url=${encodeURIComponent(pdfUrl)}&embedded=true`;
                 return;
             }
 
@@ -11378,7 +12613,7 @@
 
             let node = range.commonAncestorContainer;
             if (node.nodeType !== 1) node = node.parentElement;
-            const textLayer = node ? node.closest('.qb-pdf-text-layer') : null;
+            const textLayer = node ? node.closest('.qb-pdf-text-layer, .qb-word-text-layer') : null;
             if (!textLayer) return null;
 
             const pageContainer = textLayer.closest('.qb-page-container');
@@ -11547,7 +12782,7 @@
             const range = selection.getRangeAt(0);
             let node = range.commonAncestorContainer;
             if (node.nodeType !== 1) node = node.parentElement;
-            const textLayer = node ? node.closest('.qb-pdf-text-layer') : null;
+            const textLayer = node ? node.closest('.qb-pdf-text-layer, .qb-word-text-layer') : null;
             if (!textLayer) {
                 selToolbar.style.display = 'none';
                 return;
@@ -11583,7 +12818,7 @@
 
         document.addEventListener('mousedown', (e) => {
             const selToolbar = document.getElementById('qbTextSelectionToolbar');
-            if (selToolbar && !e.target.closest('#qbTextSelectionToolbar') && !e.target.closest('.qb-pdf-text-layer')) {
+            if (selToolbar && !e.target.closest('#qbTextSelectionToolbar') && !e.target.closest('.qb-pdf-text-layer, .qb-word-text-layer')) {
                 selToolbar.style.display = 'none';
             }
         });
