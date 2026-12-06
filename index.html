@@ -10466,6 +10466,7 @@
             pageContainer.appendChild(textLayer);
             pageContainer.appendChild(annoCanvas);
             wrapper.appendChild(pageContainer);
+            restoreViewerScrollAnchor(activeTab);
 
             const syncWordAnnoCanvas = () => {
                 const dpr = window.devicePixelRatio || 1;
@@ -10781,6 +10782,10 @@
 
         window.switchViewerTab = function(idx) {
             if (idx >= 0 && idx < openViewerTabs.length) {
+                const previousTab = openViewerTabs[activeViewerTabIndex];
+                if (previousTab && renderedViewerTabId === previousTab.id) {
+                    captureViewerScrollAnchor(previousTab);
+                }
                 activeViewerTabIndex = idx;
                 renderViewerTabs();
                 renderActiveTabDocument();
@@ -10927,11 +10932,159 @@
         };
 
         let currentRenderToken = 0;
+        let renderedViewerTabId = null;
+        let isRestoringViewerScroll = false;
+
+        function computeViewerScrollAnchorFromMetrics(scrollerRect, scrollerScrollLeft, scrollerScrollWidth, scrollerClientWidth, pageMetrics) {
+            if (!Array.isArray(pageMetrics) || pageMetrics.length === 0) return null;
+            const viewportAnchorY = scrollerRect.top + (scrollerRect.height * 0.25);
+            let target = pageMetrics[0];
+            let bestDist = Infinity;
+            for (const p of pageMetrics) {
+                const clampedY = Math.max(p.top, Math.min(p.bottom, viewportAnchorY));
+                const dist = Math.abs(viewportAnchorY - clampedY);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    target = p;
+                }
+            }
+            const pageHeight = Math.max(1, target.height);
+            const yRatio = Math.max(0, Math.min(1, (viewportAnchorY - target.top) / pageHeight));
+            const maxScrollX = Math.max(0, scrollerScrollWidth - scrollerClientWidth);
+            const xRatio = maxScrollX > 0 ? Math.max(0, Math.min(1, scrollerScrollLeft / maxScrollX)) : 0;
+            return {
+                pageNum: target.pageNum,
+                yRatio: yRatio,
+                xRatio: xRatio
+            };
+        }
+
+        function computeRestoredViewerScrollOffsets(anchor, scrollerClientHeight, scrollerClientWidth, scrollerScrollWidth, pageRelativeTop, pageHeight) {
+            if (!anchor) return null;
+            const targetInPageY = Math.max(0, Math.min(1, anchor.yRatio || 0)) * Math.max(1, pageHeight);
+            const scrollTop = Math.max(0, Math.round(pageRelativeTop + targetInPageY - (scrollerClientHeight * 0.25)));
+            const maxScrollX = Math.max(0, scrollerScrollWidth - scrollerClientWidth);
+            const scrollLeft = maxScrollX > 0 ? Math.max(0, Math.round((anchor.xRatio || 0) * maxScrollX)) : 0;
+            return { scrollTop, scrollLeft };
+        }
+
+        function captureViewerScrollAnchor(tab) {
+            if (!tab || isRestoringViewerScroll) return tab?.scrollAnchor || null;
+            const scroller = document.getElementById('qbMainDocScroller');
+            const wrapper = document.getElementById('qbMainCanvasWrapper');
+            if (!scroller || !wrapper || wrapper.style.display === 'none') return tab.scrollAnchor || null;
+
+            const containers = Array.from(wrapper.querySelectorAll('.qb-page-container'));
+            if (containers.length > 0) {
+                const scrollerRect = scroller.getBoundingClientRect();
+                const pageMetrics = containers.map((el, idx) => {
+                    const rect = el.getBoundingClientRect();
+                    const parsedPage = parseInt(el.dataset.pageNum, 10);
+                    return {
+                        pageNum: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : idx + 1,
+                        top: rect.top,
+                        bottom: rect.bottom,
+                        height: rect.height
+                    };
+                });
+                const anchor = computeViewerScrollAnchorFromMetrics(
+                    scrollerRect,
+                    scroller.scrollLeft,
+                    scroller.scrollWidth,
+                    scroller.clientWidth,
+                    pageMetrics
+                );
+                if (anchor) {
+                    tab.scrollAnchor = anchor;
+                    const maxPage = Math.max(tab.totalPages || 0, pageMetrics.length);
+                    tab.currentPage = Math.max(1, Math.min(maxPage, anchor.pageNum));
+                    const curEl = document.getElementById('qbCurrentPageNum');
+                    if (curEl) curEl.innerText = tab.currentPage;
+                }
+                return tab.scrollAnchor;
+            }
+
+            // Fallback for Word / scrollable non-paginated wrapper content when rendered
+            const wordSheet = wrapper.querySelector('.qb-word-doc-sheet');
+            if (wordSheet) {
+                const maxScrollY = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+                const maxScrollX = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+                tab.scrollAnchor = {
+                    pageNum: 1,
+                    yRatio: maxScrollY > 0 ? Math.max(0, Math.min(1, scroller.scrollTop / maxScrollY)) : 0,
+                    xRatio: maxScrollX > 0 ? Math.max(0, Math.min(1, scroller.scrollLeft / maxScrollX)) : 0,
+                    isWordRatio: true
+                };
+                return tab.scrollAnchor;
+            }
+            return tab.scrollAnchor || null;
+        }
+
+        function restoreViewerScrollAnchor(tab) {
+            if (!tab) return;
+            const scroller = document.getElementById('qbMainDocScroller');
+            const wrapper = document.getElementById('qbMainCanvasWrapper');
+            if (!scroller || !wrapper) return;
+
+            const containers = Array.from(wrapper.querySelectorAll('.qb-page-container'));
+            const anchor = tab.scrollAnchor || { pageNum: tab.currentPage || 1, yRatio: 0, xRatio: 0 };
+
+            isRestoringViewerScroll = true;
+            try {
+                if (containers.length > 0) {
+                    const maxPage = Math.max(tab.totalPages || 0, containers.length);
+                    const targetPage = Math.max(1, Math.min(maxPage, anchor.pageNum || tab.currentPage || 1));
+                    const targetEl = containers.find(el => parseInt(el.dataset.pageNum, 10) === targetPage) || containers[targetPage - 1] || containers[0];
+                    if (targetEl) {
+                        const scrollerRect = scroller.getBoundingClientRect();
+                        const targetRect = targetEl.getBoundingClientRect();
+                        const pageRelativeTop = scroller.scrollTop + (targetRect.top - scrollerRect.top);
+                        const pageHeight = targetRect.height || targetEl.offsetHeight || 1;
+                        const offsets = computeRestoredViewerScrollOffsets(
+                            anchor,
+                            scroller.clientHeight,
+                            scroller.clientWidth,
+                            scroller.scrollWidth,
+                            pageRelativeTop,
+                            pageHeight
+                        );
+                        if (offsets) {
+                            scroller.scrollTop = offsets.scrollTop;
+                            scroller.scrollLeft = offsets.scrollLeft;
+                        }
+                        tab.currentPage = targetPage;
+                        const curEl = document.getElementById('qbCurrentPageNum');
+                        if (curEl) curEl.innerText = tab.currentPage;
+                    }
+                } else if (anchor.isWordRatio) {
+                    const maxScrollY = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+                    const maxScrollX = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+                    scroller.scrollTop = Math.round((anchor.yRatio || 0) * maxScrollY);
+                    scroller.scrollLeft = Math.round((anchor.xRatio || 0) * maxScrollX);
+                }
+            } finally {
+                requestAnimationFrame(() => {
+                    isRestoringViewerScroll = false;
+                });
+            }
+        }
 
         async function renderActiveTabDocument() {
             const renderToken = ++currentRenderToken;
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
+
+            // Preserve current reading position when re-rendering the same tab (e.g. zoom / fit / rotate)
+            if (renderedViewerTabId === activeTab.id) {
+                captureViewerScrollAnchor(activeTab);
+            } else {
+                const scroller = document.getElementById('qbMainDocScroller');
+                if (scroller && !activeTab.scrollAnchor) {
+                    scroller.scrollTop = 0;
+                    scroller.scrollLeft = 0;
+                }
+            }
+            renderedViewerTabId = activeTab.id;
 
             const courseDisplay = activeTab.paper.course || activeTab.paper.courseCode || 'CSE';
             document.getElementById('qbViewerCourseCode').innerText = courseDisplay;
@@ -11079,11 +11232,18 @@
                     if (renderToken !== currentRenderToken) return;
 
                     activeTab.totalPages = pdfDoc.numPages;
+                    activeTab.currentPage = Math.max(1, Math.min(pdfDoc.numPages, activeTab.currentPage || 1));
                     document.getElementById('qbTotalPagesNum').innerText = pdfDoc.numPages;
                     document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
 
                     wrapper.innerHTML = '';
 
+                    const docScroller = document.getElementById('qbMainDocScroller');
+                    const availableMobileWidth = Math.max(0, (docScroller?.clientWidth || 0) - 16);
+                    const isMobileViewport = window.matchMedia('(max-width: 768px)').matches && availableMobileWidth;
+                    const dpr = window.devicePixelRatio || 1;
+
+                    const pagesMeta = [];
                     for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
                         if (renderToken !== currentRenderToken) return;
 
@@ -11091,13 +11251,11 @@
                         if (renderToken !== currentRenderToken) return;
 
                         const baseViewport = page.getViewport({ scale: 1, rotation: activeTab.rotation });
-                        const docScroller = document.getElementById('qbMainDocScroller');
-                        const availableMobileWidth = Math.max(0, (docScroller?.clientWidth || 0) - 16);
-                        const mobileFitScale = window.matchMedia('(max-width: 768px)').matches && availableMobileWidth
+                        const mobileFitScale = isMobileViewport
                             ? Math.min(1, availableMobileWidth / baseViewport.width)
                             : 1;
                         const displayScale = activeTab.zoom * mobileFitScale;
-                        const scale = (window.devicePixelRatio || 1) * displayScale;
+                        const scale = dpr * displayScale;
                         const viewport = page.getViewport({ scale: scale, rotation: activeTab.rotation });
                         const displayViewport = page.getViewport({ scale: displayScale, rotation: activeTab.rotation });
 
@@ -11144,31 +11302,45 @@
                         pageContainer.appendChild(annoCanvas);
                         wrapper.appendChild(pageContainer);
 
+                        pagesMeta.push({ pageNum, page, scale, viewport, displayViewport, pdfCanvas, textLayerDiv, annoCanvas });
+                    }
+
+                    if (renderToken !== currentRenderToken) return;
+
+                    // Phase 1 complete: all page shells exist with final dimensions; restore scroll immediately
+                    restoreViewerScrollAnchor(activeTab);
+
+                    const targetPage = activeTab.scrollAnchor?.pageNum || activeTab.currentPage || 1;
+                    const renderOrder = [...pagesMeta].sort((a, b) => Math.abs(a.pageNum - targetPage) - Math.abs(b.pageNum - targetPage));
+
+                    for (const item of renderOrder) {
+                        if (renderToken !== currentRenderToken) return;
+
                         // Render PDF page into canvas
                         const renderContext = {
-                            canvasContext: pdfCanvas.getContext('2d'),
-                            viewport: viewport
+                            canvasContext: item.pdfCanvas.getContext('2d'),
+                            viewport: item.viewport
                         };
-                        await page.render(renderContext).promise;
+                        await item.page.render(renderContext).promise;
                         if (renderToken !== currentRenderToken) return;
 
                         // Render high-precision selectable text layer (pdfjs-dist TextLayer / renderTextLayer)
                         try {
-                            const textContent = await page.getTextContent();
+                            const textContent = await item.page.getTextContent();
                             if (renderToken !== currentRenderToken) return;
                             if (typeof pdfjsLib.TextLayer === 'function') {
                                 const textLayer = new pdfjsLib.TextLayer({
                                     textContentSource: textContent,
-                                    container: textLayerDiv,
-                                    viewport: displayViewport
+                                    container: item.textLayerDiv,
+                                    viewport: item.displayViewport
                                 });
                                 await textLayer.render();
                             } else if (typeof pdfjsLib.renderTextLayer === 'function') {
                                 const textLayerTask = pdfjsLib.renderTextLayer({
                                     textContentSource: textContent,
                                     textContent: textContent,
-                                    container: textLayerDiv,
-                                    viewport: displayViewport,
+                                    container: item.textLayerDiv,
+                                    viewport: item.displayViewport,
                                     textDivs: []
                                 });
                                 if (textLayerTask && textLayerTask.promise) {
@@ -11182,9 +11354,9 @@
                         if (renderToken !== currentRenderToken) return;
 
                         // Setup annotation events on this page canvas
-                        setupAnnotationCanvasEvents(annoCanvas, pageNum, scale);
+                        setupAnnotationCanvasEvents(item.annoCanvas, item.pageNum, item.scale);
                         // Draw existing annotations
-                        drawPageAnnotations(annoCanvas, pageNum, scale);
+                        drawPageAnnotations(item.annoCanvas, item.pageNum, item.scale);
                     }
 
                     setAnnotationTool(currentAnnotationTool);
@@ -12148,6 +12320,7 @@
         window.zoomViewerDoc = function(delta) {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
+            captureViewerScrollAnchor(activeTab);
             activeTab.zoom = Math.max(0.4, Math.min(4.0, activeTab.zoom + delta));
             renderActiveTabDocument();
         };
@@ -12162,6 +12335,19 @@
         // Pinch with two fingers to zoom on touch devices. One-finger swipes still scroll pages normally.
         const mainDocScroller = document.getElementById('qbMainDocScroller');
         let viewerPinchState = null;
+        let viewerScrollRaf = null;
+
+        mainDocScroller.addEventListener('scroll', function() {
+            if (isRestoringViewerScroll || viewerScrollRaf !== null) return;
+            viewerScrollRaf = requestAnimationFrame(() => {
+                viewerScrollRaf = null;
+                if (isRestoringViewerScroll) return;
+                const activeTab = openViewerTabs[activeViewerTabIndex];
+                if (activeTab && renderedViewerTabId === activeTab.id) {
+                    captureViewerScrollAnchor(activeTab);
+                }
+            });
+        }, { passive: true });
 
         function getTouchDistance(touches) {
             const horizontal = touches[0].clientX - touches[1].clientX;
@@ -12175,7 +12361,11 @@
                 wrapper.style.transform = '';
                 wrapper.style.willChange = '';
             }
-            if (shouldRender) renderActiveTabDocument();
+            if (shouldRender) {
+                const activeTab = openViewerTabs[activeViewerTabIndex];
+                if (activeTab) captureViewerScrollAnchor(activeTab);
+                renderActiveTabDocument();
+            }
         }
 
         mainDocScroller.addEventListener('touchstart', function(event) {
@@ -12225,6 +12415,7 @@
         window.fitViewerDocWidth = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
+            captureViewerScrollAnchor(activeTab);
             activeTab.zoom = 1.0;
             renderActiveTabDocument();
         };
@@ -12232,6 +12423,7 @@
         window.rotateViewerDoc = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
+            captureViewerScrollAnchor(activeTab);
             activeTab.rotation = (activeTab.rotation + 90) % 360;
             renderActiveTabDocument();
         };
@@ -12242,7 +12434,11 @@
             activeTab.currentPage--;
             document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
             const targetContainer = document.querySelector(`.qb-page-container[data-page-num="${activeTab.currentPage}"]`);
-            if (targetContainer) targetContainer.scrollIntoView({ behavior: 'smooth' });
+            if (targetContainer) {
+                const topAnchorRatio = Math.min(0.5, (mainDocScroller.clientHeight * 0.25) / Math.max(1, targetContainer.offsetHeight));
+                activeTab.scrollAnchor = { pageNum: activeTab.currentPage, yRatio: topAnchorRatio, xRatio: activeTab.scrollAnchor?.xRatio || 0 };
+                targetContainer.scrollIntoView({ behavior: 'smooth' });
+            }
         };
 
         window.nextDocPage = function() {
@@ -12251,7 +12447,11 @@
             activeTab.currentPage++;
             document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
             const targetContainer = document.querySelector(`.qb-page-container[data-page-num="${activeTab.currentPage}"]`);
-            if (targetContainer) targetContainer.scrollIntoView({ behavior: 'smooth' });
+            if (targetContainer) {
+                const topAnchorRatio = Math.min(0.5, (mainDocScroller.clientHeight * 0.25) / Math.max(1, targetContainer.offsetHeight));
+                activeTab.scrollAnchor = { pageNum: activeTab.currentPage, yRatio: topAnchorRatio, xRatio: activeTab.scrollAnchor?.xRatio || 0 };
+                targetContainer.scrollIntoView({ behavior: 'smooth' });
+            }
         };
 
         window.toggleViewerFullscreen = function() {
