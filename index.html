@@ -218,6 +218,14 @@
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
     </script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+    </script>
     <style>
         :root {
             /* Light Theme Variables */
@@ -463,6 +471,8 @@
 
         /* Main Container */
         .main-content {
+            position: relative;
+            z-index: 2;
             max-width: 1200px;
             margin: 0 auto;
             padding: 2rem;
@@ -4567,6 +4577,106 @@
                 flex-wrap: wrap;
             }
         }
+
+        /* =========================================================
+           3D EDUCATIONAL BACKGROUND, OIL TRANSITION & PAPER CURL UI
+           ========================================================= */
+        .qb-3d-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.50;
+            transition: opacity 0.6s ease;
+        }
+
+        [data-theme="dark"] .qb-3d-bg-canvas {
+            opacity: 0.84;
+        }
+
+        .qb-oil-transition-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99990;
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        /* Subtle paper-curl dog-ear fold micro-interaction on educational cards */
+        .stat-card,
+        .course-card {
+            overflow: hidden;
+        }
+
+        .stat-card::after,
+        .course-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 3;
+            transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, opacity 0.28s ease;
+            opacity: 0;
+            background: linear-gradient(135deg, rgba(243, 112, 33, 0.25) 0%, rgba(255, 159, 69, 0.9) 48%, rgba(17, 24, 39, 0.14) 52%, transparent 55%);
+            box-shadow: -3px -3px 10px rgba(0, 0, 0, 0.12);
+            border-top-left-radius: 10px;
+        }
+
+        .stat-card:hover::after,
+        .course-card:hover::after {
+            width: 24px;
+            height: 24px;
+            opacity: 1;
+        }
+
+        /* Slight translucent glass depth so floating 3D objects softly shine through */
+        .stat-card,
+        .card {
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+        }
+
+        .page.page-curl-entering {
+            animation: qbPageCurlReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: left center;
+        }
+
+        @keyframes qbPageCurlReveal {
+            0% {
+                opacity: 0;
+                transform: perspective(1400px) rotateY(-4deg) rotateX(1.5deg) translateY(18px) scale(0.985);
+            }
+            60% {
+                opacity: 1;
+                transform: perspective(1400px) rotateY(0.8deg) rotateX(-0.3deg) translateY(-2px) scale(1.002);
+            }
+            100% {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .qb-3d-bg-canvas,
+            .qb-oil-transition-canvas {
+                display: none !important;
+            }
+            .page.page-curl-entering {
+                animation: none !important;
+            }
+            .stat-card::after,
+            .course-card::after,
+            .qb-box-card::after {
+                display: none !important;
+            }
+        }
     </style>
     <script>
         (function() {
@@ -4576,6 +4686,9 @@
     </script>
 </head>
 <body>
+    <!-- Blender 3D Educational Background Canvas & Liquid Oil Transition Overlay -->
+    <canvas id="qb3dBgCanvas" class="qb-3d-bg-canvas" aria-hidden="true"></canvas>
+    <canvas id="qbOilTransitionCanvas" class="qb-oil-transition-canvas" aria-hidden="true"></canvas>
 
     <!-- Loading Screen -->
     <div id="app-loader" class="app-loader">
@@ -6481,17 +6594,28 @@
         }
 
         function handleRouteChange() {
+            const prevRoutePage = currentRoute ? currentRoute.page : null;
             currentRoute = parseHash();
+            const isPageSwitch = prevRoutePage && prevRoutePage !== currentRoute.page;
             
             // Hide all pages
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(p => {
+                p.classList.remove('active');
+                p.classList.remove('page-curl-entering');
+            });
             
             // Show current page
             const pageEl = document.getElementById(`page-${currentRoute.page}`);
             if (pageEl) {
                 pageEl.classList.add('active');
+                if (isPageSwitch) {
+                    pageEl.classList.add('page-curl-entering');
+                    window.triggerOilTransition?.('page');
+                }
             } else {
-                document.getElementById('page-dashboard').classList.add('active');
+                const dashEl = document.getElementById('page-dashboard');
+                dashEl.classList.add('active');
+                if (isPageSwitch) dashEl.classList.add('page-curl-entering');
             }
 
             // Update nav active states
@@ -6584,13 +6708,28 @@
             document.documentElement.setAttribute('data-theme', savedTheme);
         }
         const themeToggleBtn = document.getElementById('themeToggle');
-        themeToggleBtn.addEventListener('click', () => {
+        themeToggleBtn.addEventListener('click', (event) => {
             const current = document.documentElement.getAttribute('data-theme');
             const next = current === 'dark' ? 'light' : 'dark';
             themeToggleBtn.classList.add('animating');
             setTimeout(() => themeToggleBtn.classList.remove('animating'), 600);
-            document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('qb_theme', next);
+
+            const applyThemeSwap = () => {
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('qb_theme', next);
+                if (typeof window.sync3DBackgroundTheme === 'function') {
+                    window.sync3DBackgroundTheme(next);
+                }
+            };
+
+            const rect = themeToggleBtn.getBoundingClientRect();
+            const originX = (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth);
+            const originY = 1.0 - ((rect.top + rect.height * 0.5) / Math.max(1, window.innerHeight));
+            if (typeof window.triggerOilTransition === 'function') {
+                window.triggerOilTransition('theme', originX, originY, next, applyThemeSwap);
+            } else {
+                applyThemeSwap();
+            }
         });
 
         // ==========================================
@@ -15992,5 +16131,471 @@
             <span>Favorites</span>
         </a>
     </nav>
+
+    <!-- ======================================================================
+         BLENDER 3D EDUCATIONAL BACKGROUND + GLSL OIL TRANSITION + CURL ENGINE
+         ====================================================================== -->
+    <script type="module">
+        (function initOilTransitionController() {
+            const canvas = document.getElementById('qbOilTransitionCanvas');
+            if (!canvas) return;
+
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let gl = null;
+            let program = null;
+            let uniforms = {};
+            let rafId = null;
+
+            function compileShader(context, type, source) {
+                const shader = context.createShader(type);
+                context.shaderSource(shader, source);
+                context.compileShader(shader);
+                if (!context.getShaderParameter(shader, context.COMPILE_STATUS)) {
+                    context.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+
+            function ensureWebGL() {
+                if (gl) return true;
+                try {
+                    gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+                    if (!gl) return false;
+
+                    const vsSrc = `
+                        attribute vec2 aPos;
+                        varying vec2 vUv;
+                        void main() {
+                            vUv = aPos * 0.5 + 0.5;
+                            gl_Position = vec4(aPos, 0.0, 1.0);
+                        }
+                    `;
+                    const fsSrc = `
+                        precision mediump float;
+                        varying vec2 vUv;
+                        uniform vec2 uResolution;
+                        uniform float uProgress;
+                        uniform float uTime;
+                        uniform vec2 uOrigin;
+                        uniform float uMode;
+                        uniform float uTargetDark;
+
+                        float hash(vec2 p) {
+                            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                        }
+
+                        float noise(vec2 p) {
+                            vec2 i = floor(p);
+                            vec2 f = fract(p);
+                            vec2 u = f * f * (3.0 - 2.0 * f);
+                            return mix(
+                                mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                                mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                                u.y
+                            );
+                        }
+
+                        float fbm(vec2 p) {
+                            float v = 0.0;
+                            float a = 0.5;
+                            mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+                            for (int i = 0; i < 4; i++) {
+                                v += a * noise(p);
+                                p = rot * p * 2.05;
+                                a *= 0.5;
+                            }
+                            return v;
+                        }
+
+                        vec3 oilThinFilm(float phase, float darkBias) {
+                            vec3 uiuOrange = vec3(0.953, 0.439, 0.129);
+                            vec3 oilTeal = vec3(0.06, 0.72, 0.82);
+                            vec3 oilViolet = vec3(0.54, 0.25, 0.88);
+                            vec3 baseDark = mix(vec3(0.99, 0.96, 0.92), vec3(0.04, 0.06, 0.11), darkBias);
+                            vec3 spectrum = 0.5 + 0.5 * cos(6.28318 * (phase + vec3(0.0, 0.28, 0.62)));
+                            vec3 mixAccent = mix(oilTeal, uiuOrange, smoothstep(-0.4, 0.6, sin(phase * 4.5)));
+                            return mix(baseDark, mix(mixAccent, mix(spectrum, oilViolet, 0.35), 0.55), 0.78);
+                        }
+
+                        void main() {
+                            float aspect = uResolution.x / max(1.0, uResolution.y);
+                            vec2 p = (vUv - uOrigin) * vec2(aspect, 1.0);
+                            float curlN = fbm(p * 3.4 + vec2(uTime * 0.45, -uTime * 0.32));
+                            float curlN2 = fbm(p * 6.2 + vec2(curlN * 2.1, uTime * 0.55));
+                            float radialDist = length(p) * 0.72;
+                            float pageSweep = (vUv.x * 0.65 + (1.0 - vUv.y) * 0.35);
+                            float d = mix(radialDist, pageSweep, uMode) + (curlN - 0.5) * 0.28 + (curlN2 - 0.5) * 0.12;
+
+                            float lead = uProgress * 1.65;
+                            float width = mix(0.24, 0.18, uMode);
+                            float waveFront = smoothstep(lead - width, lead, d) * (1.0 - smoothstep(lead, lead + width * 0.85, d));
+                            float innerBody = (1.0 - smoothstep(lead - width * 0.4, lead + 0.06, d)) * smoothstep(0.0, 0.35, uProgress) * (1.0 - smoothstep(0.45, 0.98, uProgress));
+                            float edgeGlow = pow(clamp(waveFront * 2.1, 0.0, 1.0), 1.35);
+
+                            vec3 oilColor = oilThinFilm(curlN * 2.6 + curlN2 * 1.8 + d * 1.4 - uTime * 0.35, uTargetDark);
+                            float maxAlpha = mix(0.92, 0.44, uMode);
+                            float alpha = clamp((edgeGlow * 0.95 + innerBody * 0.85) * maxAlpha, 0.0, 1.0);
+                            gl_FragColor = vec4(oilColor * alpha, alpha);
+                        }
+                    `;
+
+                    const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+                    const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+                    if (!vs || !fs) return false;
+
+                    program = gl.createProgram();
+                    gl.attachShader(program, vs);
+                    gl.attachShader(program, fs);
+                    gl.linkProgram(program);
+                    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
+
+                    const buf = gl.createBuffer();
+                    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+                    const loc = gl.getAttribLocation(program, 'aPos');
+                    gl.enableVertexAttribArray(loc);
+                    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+                    uniforms = {
+                        uResolution: gl.getUniformLocation(program, 'uResolution'),
+                        uProgress: gl.getUniformLocation(program, 'uProgress'),
+                        uTime: gl.getUniformLocation(program, 'uTime'),
+                        uOrigin: gl.getUniformLocation(program, 'uOrigin'),
+                        uMode: gl.getUniformLocation(program, 'uMode'),
+                        uTargetDark: gl.getUniformLocation(program, 'uTargetDark')
+                    };
+                    return true;
+                } catch (_) {
+                    return false;
+                }
+            }
+
+            window.triggerOilTransition = function(kind = 'theme', originX = 0.88, originY = 0.94, nextTheme = null, onMidpoint = null) {
+                if (reducedMotion || !ensureWebGL()) {
+                    if (typeof onMidpoint === 'function') onMidpoint();
+                    return;
+                }
+
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+                const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+                if (canvas.width !== w || canvas.height !== h) {
+                    canvas.width = w;
+                    canvas.height = h;
+                }
+
+                canvas.style.opacity = '1';
+                const duration = kind === 'page' ? 460 : 680;
+                const modeVal = kind === 'page' ? 1.0 : 0.0;
+                const darkBias = nextTheme
+                    ? (nextTheme === 'dark' ? 1.0 : 0.0)
+                    : (document.documentElement.getAttribute('data-theme') === 'dark' ? 1.0 : 0.0);
+
+                const startTime = performance.now();
+                let swapped = false;
+
+                function frame(now) {
+                    const elapsed = now - startTime;
+                    const p = Math.min(1, elapsed / duration);
+
+                    if (!swapped && p >= 0.42) {
+                        swapped = true;
+                        if (typeof onMidpoint === 'function') onMidpoint();
+                    }
+
+                    gl.viewport(0, 0, canvas.width, canvas.height);
+                    gl.clearColor(0, 0, 0, 0);
+                    gl.clear(gl.COLOR_BUFFER_BIT);
+                    gl.useProgram(program);
+                    gl.uniform2f(uniforms.uResolution, canvas.width, canvas.height);
+                    gl.uniform1f(uniforms.uProgress, p);
+                    gl.uniform1f(uniforms.uTime, now * 0.001);
+                    gl.uniform2f(uniforms.uOrigin, originX, originY);
+                    gl.uniform1f(uniforms.uMode, modeVal);
+                    gl.uniform1f(uniforms.uTargetDark, darkBias);
+                    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+                    if (p < 1) {
+                        rafId = requestAnimationFrame(frame);
+                    } else {
+                        rafId = null;
+                        canvas.style.opacity = '0';
+                    }
+                }
+
+                rafId = requestAnimationFrame(frame);
+            };
+        })();
+
+        (async function initUIU3DBackground() {
+            const canvas = document.getElementById('qb3dBgCanvas');
+            if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            try {
+                const THREE = await import('three');
+                const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+
+                const renderer = new THREE.WebGLRenderer({
+                    canvas,
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                renderer.setSize(window.innerWidth, window.innerHeight, false);
+                renderer.outputColorSpace = THREE.SRGBColorSpace;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.08;
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(36, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 60);
+
+                function updateResponsiveCamera() {
+                    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+                    camera.aspect = aspect;
+                    camera.position.set(0, 0.15, aspect < 0.85 ? 11.8 : 9.4);
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight, false);
+                }
+                updateResponsiveCamera();
+
+                // Lights matching UIU orange + scholarly cyan accent
+                const hemiLight = new THREE.HemisphereLight(0xfff5ee, 0x1e293b, 1.15);
+                scene.add(hemiLight);
+
+                const keyLight = new THREE.DirectionalLight(0xffeedd, 1.85);
+                keyLight.position.set(-4.5, 5.5, 6.0);
+                scene.add(keyLight);
+
+                const rimLight = new THREE.DirectionalLight(0xf37021, 1.45);
+                rimLight.position.set(5.0, -2.5, 4.0);
+                scene.add(rimLight);
+
+                const cyanFill = new THREE.DirectionalLight(0x06b6d4, 0.85);
+                cyanFill.position.set(0.0, 4.0, -4.0);
+                scene.add(cyanFill);
+
+                // Subtle deep GLSL curling oil mist backdrop
+                const isInitialDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                let targetThemeMix = isInitialDark ? 1.0 : 0.0;
+                const mistUniforms = {
+                    uTime: { value: 0 },
+                    uThemeMix: { value: targetThemeMix },
+                    uPointer: { value: new THREE.Vector2(0, 0) }
+                };
+                const mistPlane = new THREE.Mesh(
+                    new THREE.PlaneGeometry(34, 22),
+                    new THREE.ShaderMaterial({
+                        uniforms: mistUniforms,
+                        transparent: true,
+                        depthWrite: false,
+                        vertexShader: `
+                            varying vec2 vUv;
+                            void main() {
+                                vUv = uv;
+                                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                            }
+                        `,
+                        fragmentShader: `
+                            precision mediump float;
+                            varying vec2 vUv;
+                            uniform float uTime;
+                            uniform float uThemeMix;
+                            uniform vec2 uPointer;
+
+                            float hash(vec2 p) {
+                                return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
+                            }
+                            float noise(vec2 p) {
+                                vec2 i = floor(p);
+                                vec2 f = fract(p);
+                                vec2 u = f * f * (3.0 - 2.0 * f);
+                                return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                                           mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+                            }
+                            void main() {
+                                vec2 uv = vUv * 2.0 - 1.0;
+                                vec2 p = uv * 2.2 + uPointer * 0.25;
+                                float n1 = noise(p + vec2(uTime * 0.09, -uTime * 0.07));
+                                float n2 = noise(p * 1.9 + vec2(n1 * 2.2, uTime * 0.11));
+                                float wave = sin(p.x * 2.1 + n2 * 4.2 + uTime * 0.25) * 0.5 + 0.5;
+                                float oilBand = smoothstep(0.35, 0.88, wave * n1 * 1.45);
+
+                                vec3 lightCol = mix(vec3(0.953, 0.439, 0.129), vec3(0.14, 0.72, 0.82), n2);
+                                vec3 darkCol = mix(vec3(0.953, 0.439, 0.129), vec3(0.45, 0.25, 0.85), wave);
+                                vec3 col = mix(lightCol, darkCol, uThemeMix);
+
+                                float vignette = 1.0 - smoothstep(0.35, 1.35, length(uv * vec2(0.85, 1.0)));
+                                float alpha = oilBand * vignette * mix(0.11, 0.20, uThemeMix);
+                                gl_FragColor = vec4(col, alpha);
+                            }
+                        `
+                    })
+                );
+                mistPlane.position.set(0, 0, -5.5);
+                scene.add(mistPlane);
+
+                // Floating Curl-Field Knowledge Micro-Particles
+                const curlGroup = new THREE.Group();
+                scene.add(curlGroup);
+                const particleMatOrange = new THREE.MeshPhysicalMaterial({
+                    color: 0xf37021, roughness: 0.22, metalness: 0.35, iridescence: 0.9, clearcoat: 0.8
+                });
+                const particleMatTeal = new THREE.MeshPhysicalMaterial({
+                    color: 0x06b6d4, roughness: 0.18, metalness: 0.55, iridescence: 1.0, clearcoat: 1.0
+                });
+                const octGeo = new THREE.OctahedronGeometry(0.11, 0);
+                const ringGeo = new THREE.TorusGeometry(0.10, 0.025, 10, 24);
+                const curlParticles = [];
+                for (let i = 0; i < 22; i++) {
+                    const mesh = new THREE.Mesh(
+                        i % 2 === 0 ? octGeo : ringGeo,
+                        i % 3 === 0 ? particleMatOrange : particleMatTeal
+                    );
+                    const side = i % 2 === 0 ? -1 : 1;
+                    const basePos = new THREE.Vector3(
+                        side * (2.6 + (i % 5) * 0.55),
+                        ((i / 22) - 0.5) * 5.6,
+                        -1.5 + (i % 4) * 0.7
+                    );
+                    mesh.position.copy(basePos);
+                    curlGroup.add(mesh);
+                    curlParticles.push({
+                        mesh,
+                        basePos,
+                        phase: i * 0.85,
+                        speed: 0.45 + (i % 4) * 0.14
+                    });
+                }
+
+                // Load the Blender 5.3 authored educational 3D scene (.glb)
+                const eduGroup = new THREE.Group();
+                scene.add(eduGroup);
+                let mixer = null;
+                const oilMaterials = [];
+
+                const loader = new GLTFLoader();
+                loader.load('./assets/3d/uiu-edu-scene.glb', (gltf) => {
+                    const root = gltf.scene;
+                    root.traverse((obj) => {
+                        if (obj.isMesh && obj.material) {
+                            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                            mats.forEach((m, mIdx) => {
+                                if (m.name === 'Oil_Iridescent') {
+                                    const upgraded = new THREE.MeshPhysicalMaterial({
+                                        color: isInitialDark ? 0x16243d : 0x5288a6,
+                                        metalness: 0.72,
+                                        roughness: 0.16,
+                                        clearcoat: 1.0,
+                                        clearcoatRoughness: 0.05,
+                                        iridescence: 1.0,
+                                        iridescenceIOR: 1.44,
+                                        iridescenceThicknessRange: [180, 560]
+                                    });
+                                    oilMaterials.push(upgraded);
+                                    if (Array.isArray(obj.material)) obj.material[mIdx] = upgraded;
+                                    else obj.material = upgraded;
+                                } else if (obj.geometry && obj.geometry.attributes.color) {
+                                    m.vertexColors = true;
+                                    m.needsUpdate = true;
+                                }
+                            });
+                        }
+                    });
+                    eduGroup.add(root);
+
+                    if (Array.isArray(gltf.animations) && gltf.animations.length > 0) {
+                        mixer = new THREE.AnimationMixer(root);
+                        mixer.timeScale = 0.72;
+                        gltf.animations.forEach((clip) => {
+                            mixer.clipAction(clip).play();
+                        });
+                    }
+                }, undefined, (err) => {
+                    console.warn('3D scene load fallback:', err);
+                });
+
+                window.sync3DBackgroundTheme = function(theme) {
+                    targetThemeMix = theme === 'dark' ? 1.0 : 0.0;
+                    const oilTint = theme === 'dark' ? 0x16243d : 0x5288a6;
+                    for (const mat of oilMaterials) {
+                        mat.color.setHex(oilTint);
+                    }
+                };
+
+                const pointerTarget = { x: 0, y: 0 };
+                const pointerCurrent = { x: 0, y: 0 };
+                window.addEventListener('pointermove', (e) => {
+                    pointerTarget.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+                    pointerTarget.y = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+                }, { passive: true });
+                window.addEventListener('resize', updateResponsiveCamera, { passive: true });
+
+                const clock = new THREE.Clock();
+                function isViewerModalActive() {
+                    const viewer = document.getElementById('fullBrowserViewer');
+                    return Boolean(viewer && viewer.classList.contains('active'));
+                }
+
+                function animate() {
+                    requestAnimationFrame(animate);
+                    if (document.hidden || isViewerModalActive()) {
+                        clock.getDelta();
+                        return;
+                    }
+
+                    const dt = Math.min(0.05, clock.getDelta());
+                    const elapsed = clock.elapsedTime;
+
+                    if (mixer) mixer.update(dt);
+
+                    mistUniforms.uTime.value = elapsed;
+                    mistUniforms.uThemeMix.value += (targetThemeMix - mistUniforms.uThemeMix.value) * Math.min(1, dt * 3.2);
+
+                    pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * Math.min(1, dt * 4.0);
+                    pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * Math.min(1, dt * 4.0);
+                    mistUniforms.uPointer.value.set(pointerCurrent.x, pointerCurrent.y);
+
+                    const scrollNorm = Math.min(1.5, window.scrollY / 900);
+                    eduGroup.rotation.y = pointerCurrent.x * 0.11 + Math.sin(elapsed * 0.25) * 0.04;
+                    eduGroup.rotation.x = pointerCurrent.y * -0.07 + scrollNorm * 0.14;
+                    eduGroup.position.y = Math.sin(elapsed * 0.5) * 0.08 + scrollNorm * 0.35;
+
+                    // Curl-field harmonic motion on micro particles
+                    for (const p of curlParticles) {
+                        const t = elapsed * p.speed + p.phase;
+                        const cx = Math.sin(t * 0.9 + p.basePos.y) * 0.32;
+                        const cy = Math.cos(t * 0.7 + p.basePos.x) * 0.28;
+                        const cz = Math.sin(t * 0.6) * 0.25;
+                        p.mesh.position.set(
+                            p.basePos.x + cx + pointerCurrent.x * 0.22,
+                            p.basePos.y + cy + scrollNorm * 0.4,
+                            p.basePos.z + cz
+                        );
+                        p.mesh.rotation.x = t * 0.8;
+                        p.mesh.rotation.y = t * 1.1;
+                    }
+
+                    // Theme lighting smoothly transitions via oil mix
+                    const dark = mistUniforms.uThemeMix.value;
+                    hemiLight.intensity = 1.25 - dark * 0.32;
+                    keyLight.intensity = 1.65 + dark * 0.45;
+                    rimLight.intensity = 1.25 + dark * 0.65;
+
+                    renderer.render(scene, camera);
+                }
+                animate();
+            } catch (err) {
+                console.warn('3D background skipped:', err);
+            }
+        })();
+    </script>
 </body>
 </html>
