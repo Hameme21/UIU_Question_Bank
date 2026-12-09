@@ -1227,80 +1227,176 @@
             100% { background-position: 200% 0; }
         }
 
-        /* Loading Screen */
+        /* 3D Interactive Loading Screen */
         .app-loader {
             position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg);
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 42%, rgba(243, 112, 33, 0.14), transparent 58%), var(--bg-gradient, var(--bg));
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 99999;
-            transition: opacity 0.15s ease, visibility 0.15s ease;
+            overflow: hidden;
+            perspective: 1400px;
+            transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.52s ease;
         }
         .app-loader.hidden {
             opacity: 0;
+            transform: perspective(1400px) translateZ(160px) scale(1.1);
             visibility: hidden;
             pointer-events: none;
         }
+        .qb-3d-loader-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
         .loader-content {
+            position: relative;
+            z-index: 2;
             text-align: center;
-            animation: loaderPulse 1.5s ease-in-out infinite alternate;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 2.25rem;
+            border-radius: 24px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22), 0 0 40px rgba(243, 112, 33, 0.12);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            transform-style: preserve-3d;
+            animation: loaderStageFloat 2.6s ease-in-out infinite alternate;
         }
-        @keyframes loaderPulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.02); }
+        @keyframes loaderStageFloat {
+            from { transform: translateY(0) rotateX(2deg) rotateY(-2deg); }
+            to { transform: translateY(-6px) rotateX(-2deg) rotateY(2deg); }
         }
+        .qb-loader-3d-stage {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            margin: 0 auto 1.35rem;
+            perspective: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qb-loader-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(243, 112, 33, 0.45);
+            box-shadow: 0 0 18px rgba(243, 112, 33, 0.28);
+            pointer-events: none;
+        }
+        .qb-loader-ring-1 {
+            width: 108px;
+            height: 108px;
+            border-top-color: #f37021;
+            border-right-color: rgba(6, 182, 212, 0.75);
+            animation: qbLoaderOrbitA 2.4s linear infinite;
+        }
+        .qb-loader-ring-2 {
+            width: 86px;
+            height: 86px;
+            border-bottom-color: #06b6d4;
+            border-left-color: #ff9f45;
+            animation: qbLoaderOrbitB 1.9s linear infinite;
+        }
+        @keyframes qbLoaderOrbitA {
+            from { transform: rotateX(62deg) rotateY(18deg) rotateZ(0deg); }
+            to { transform: rotateX(62deg) rotateY(18deg) rotateZ(360deg); }
+        }
+        @keyframes qbLoaderOrbitB {
+            from { transform: rotateX(-55deg) rotateY(32deg) rotateZ(360deg); }
+            to { transform: rotateX(-55deg) rotateY(32deg) rotateZ(0deg); }
+        }
+        .qb-loader-cube {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            transform-style: preserve-3d;
+            animation: qbLoaderCubeSpin 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        @keyframes qbLoaderCubeSpin {
+            0% { transform: rotateX(-20deg) rotateY(0deg); }
+            50% { transform: rotateX(22deg) rotateY(180deg); }
+            100% { transform: rotateX(-20deg) rotateY(360deg); }
+        }
+        .qb-loader-face {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.45rem;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f37021 0%, #ff9f45 100%);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.22), 0 0 18px rgba(243, 112, 33, 0.32);
+            backface-visibility: visible;
+        }
+        .qb-loader-face.front  { transform: translateZ(25px); }
+        .qb-loader-face.back   { transform: rotateY(180deg) translateZ(25px); background: linear-gradient(135deg, #0f172a, #1e293b); color: #ff9f45; }
+        .qb-loader-face.right  { transform: rotateY(90deg) translateZ(25px); background: linear-gradient(135deg, #0891b2, #06b6d4); }
+        .qb-loader-face.left   { transform: rotateY(-90deg) translateZ(25px); background: linear-gradient(135deg, #ea580c, #f37021); }
+        .qb-loader-face.top    { transform: rotateX(90deg) translateZ(25px); background: linear-gradient(135deg, #ffedd5, #ff9f45); color: #9a3412; }
+        .qb-loader-face.bottom { transform: rotateX(-90deg) translateZ(25px); background: linear-gradient(135deg, #1e293b, #0f172a); }
+
         .loader-logo {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.75rem;
-            margin-bottom: 2rem;
-        }
-        .loader-logo-mark {
-            width: 56px; height: 56px;
-            background: linear-gradient(135deg, var(--orange), var(--orange-2));
-            border-radius: 14px;
-            display: flex; align-items: center; justify-content: center;
-            color: white;
-            font-weight: 800;
-            font-size: 1.75rem;
-            box-shadow: 0 8px 30px rgba(243, 112, 33, 0.35);
-            animation: loaderSpin 2s ease-in-out infinite;
-        }
-        @keyframes loaderSpin {
-            0%, 100% { transform: rotate(0deg); }
-            50% { transform: rotate(10deg); }
+            gap: 0.6rem;
+            margin-bottom: 1rem;
         }
         .loader-logo-text {
-            font-size: 1.6rem;
-            font-weight: 700;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
             color: var(--text-main);
         }
         .loader-bar-track {
-            width: 220px;
-            height: 4px;
+            width: 240px;
+            height: 6px;
             background: var(--surface-2);
-            border-radius: 4px;
-            margin: 0 auto 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            margin: 0 auto 0.85rem;
             overflow: hidden;
         }
         .loader-bar-fill {
             height: 100%;
-            width: 40%;
-            background: linear-gradient(90deg, var(--orange), var(--orange-2));
-            border-radius: 4px;
-            animation: loaderSlide 1.2s ease-in-out infinite;
-        }
-        @keyframes loaderSlide {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(350%); }
+            width: 0%;
+            background: linear-gradient(90deg, #f37021, #ff9f45, #06b6d4);
+            border-radius: 999px;
+            transition: width 0.14s ease-out;
         }
         .loader-subtitle {
             color: var(--text-muted);
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .qb-loader-cube, .qb-loader-ring, .loader-content {
+                animation: none !important;
+            }
+            .qb-3d-loader-canvas {
+                display: none !important;
+            }
         }
 
         /* Mobile Floating Circle Navigation */
@@ -4679,7 +4775,7 @@
 
         .qb-reveal-pending {
             opacity: 0 !important;
-            transform: perspective(1200px) translate3d(0, 56px, -85px) rotateX(16deg) scale(0.94) !important;
+            transform: perspective(1200px) translate3d(0, 64px, -95px) rotateX(18deg) scale(0.93) !important;
             transform-origin: center bottom;
         }
 
@@ -4691,8 +4787,8 @@
             opacity: 1 !important;
             transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1) !important;
             transition:
-                opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
-                transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
+                opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
+                transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -4852,17 +4948,32 @@
     <canvas id="qb3dBgCanvas" class="qb-3d-bg-canvas" aria-hidden="true"></canvas>
     <canvas id="qbOilTransitionCanvas" class="qb-oil-transition-canvas" aria-hidden="true"></canvas>
 
-    <!-- Loading Screen -->
-    <div id="app-loader" class="app-loader">
+    <!-- 3D Interactive Loading Screen -->
+    <div id="app-loader" class="app-loader" aria-label="Loading UIU CSE Question Bank">
+        <canvas id="qb3dLoaderCanvas" class="qb-3d-loader-canvas" aria-hidden="true"></canvas>
         <div class="loader-content">
+            <div class="qb-loader-3d-stage" aria-hidden="true">
+                <div class="qb-loader-ring qb-loader-ring-1"></div>
+                <div class="qb-loader-ring qb-loader-ring-2"></div>
+                <div class="qb-loader-cube">
+                    <div class="qb-loader-face front">Q</div>
+                    <div class="qb-loader-face back">UIU</div>
+                    <div class="qb-loader-face right">CSE</div>
+                    <div class="qb-loader-face left">Q</div>
+                    <div class="qb-loader-face top">3D</div>
+                    <div class="qb-loader-face bottom">QB</div>
+                </div>
+            </div>
             <div class="loader-logo">
-                <div class="loader-logo-mark">Q</div>
-                <span class="loader-logo-text">UIU <span style="color:var(--orange);">Question Bank</span></span>
+                <span class="loader-logo-text">UIU <span style="color:var(--orange);">CSE Question Bank</span></span>
             </div>
             <div class="loader-bar-track">
-                <div class="loader-bar-fill"></div>
+                <div class="loader-bar-fill" id="qbLoaderBarFill"></div>
             </div>
-            <p class="loader-subtitle">Loading study materials...</p>
+            <p class="loader-subtitle">
+                <span>Preparing 3D study environment...</span>
+                <strong id="qbLoaderPercent" style="color:var(--orange); min-width:34px;">0%</strong>
+            </p>
         </div>
     </div>
 
@@ -16558,18 +16669,44 @@
         setInterval(pingLivePresence, 10000);
         handleRouteChange();
 
-        // Hide loader after app initializes
+        // Hide 3D loader smoothly after showcasing 3D stage, then trigger Dashboard one-by-one 3D reveal
         const appLoader = document.getElementById('app-loader');
+        window.__qbLoaderDismissed = false;
         if (appLoader) {
-            setTimeout(() => {
-                appLoader.classList.add('hidden');
-                setTimeout(() => {
-                    appLoader.remove();
-                    appLoaderDismissed = true;
-                    if (currentRoute.page === 'dashboard') renderDashboardStats();
-                }, 150);
-            }, 50);
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const barFill = document.getElementById('qbLoaderBarFill');
+            const pctText = document.getElementById('qbLoaderPercent');
+            const loaderDuration = reduced ? 60 : 1050;
+            const startTs = performance.now();
+
+            const tickProgress = (now) => {
+                const p = Math.min(1, (now - startTs) / loaderDuration);
+                const eased = 1 - Math.pow(1 - p, 2.2);
+                const pct = Math.round(eased * 100);
+                if (barFill) barFill.style.width = `${pct}%`;
+                if (pctText) pctText.textContent = `${pct}%`;
+
+                if (p < 1) {
+                    requestAnimationFrame(tickProgress);
+                } else {
+                    if (typeof window.stop3DLoaderCanvas === 'function') window.stop3DLoaderCanvas();
+                    appLoader.classList.add('hidden');
+                    setTimeout(() => {
+                        window.__qbLoaderDismissed = true;
+                        appLoaderDismissed = true;
+                        if (typeof window.releasePostLoader3DReveals === 'function') {
+                            window.releasePostLoader3DReveals();
+                        }
+                        if (currentRoute.page === 'dashboard') renderDashboardStats();
+                    }, reduced ? 0 : 160);
+                    setTimeout(() => {
+                        appLoader.remove();
+                    }, reduced ? 40 : 540);
+                }
+            };
+            requestAnimationFrame(tickProgress);
         } else {
+            window.__qbLoaderDismissed = true;
             appLoaderDismissed = true;
             if (currentRoute.page === 'dashboard') renderDashboardStats();
         }
@@ -17540,6 +17677,108 @@
         })();
 
         // ======================================================================
+        // 3D INTERACTIVE LOADING SCREEN WEBGL ENGINE
+        // ======================================================================
+        (async function init3DLoaderCanvas() {
+            const loaderEl = document.getElementById('app-loader');
+            const canvas = document.getElementById('qb3dLoaderCanvas');
+            if (!loaderEl || !canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            let running = true;
+            let renderer = null;
+            window.stop3DLoaderCanvas = () => {
+                running = false;
+                if (renderer) {
+                    try { renderer.dispose(); } catch (_) {}
+                }
+            };
+
+            try {
+                const THREE = await import('three');
+                if (!running || !document.getElementById('app-loader')) return;
+
+                renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+                renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(42, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 40);
+                camera.position.set(0, 0, 6.2);
+
+                const amb = new THREE.AmbientLight(0xffffff, 0.7);
+                scene.add(amb);
+                const key = new THREE.PointLight(0xf37021, 16, 18);
+                key.position.set(2.5, 2.5, 4);
+                scene.add(key);
+                const rim = new THREE.PointLight(0x06b6d4, 12, 18);
+                rim.position.set(-2.5, -2.0, 3);
+                scene.add(rim);
+
+                const group = new THREE.Group();
+                scene.add(group);
+
+                const wireOct = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(1.55, 1),
+                    new THREE.MeshBasicMaterial({ color: 0xf37021, wireframe: true, transparent: true, opacity: 0.24 })
+                );
+                group.add(wireOct);
+
+                const torusA = new THREE.Mesh(
+                    new THREE.TorusGeometry(2.05, 0.028, 12, 64),
+                    new THREE.MeshPhysicalMaterial({ color: 0xf37021, metalness: 0.65, roughness: 0.18, iridescence: 1.0 })
+                );
+                torusA.rotation.x = 0.85;
+                group.add(torusA);
+
+                const torusB = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.75, 0.022, 12, 56),
+                    new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, metalness: 0.65, roughness: 0.18, iridescence: 1.0 })
+                );
+                torusB.rotation.y = 0.95;
+                group.add(torusB);
+
+                // Orbiting 3D knowledge motes
+                const motes = [];
+                const moteGeo = new THREE.TetrahedronGeometry(0.09, 0);
+                const moteMat = new THREE.MeshStandardMaterial({ color: 0xff9f45, roughness: 0.25, metalness: 0.5 });
+                for (let i = 0; i < 18; i++) {
+                    const m = new THREE.Mesh(moteGeo, moteMat);
+                    const ang = (i / 18) * Math.PI * 2;
+                    const rad = 2.25 + (i % 3) * 0.45;
+                    m.userData = { ang, rad, yOff: ((i % 5) - 2) * 0.35, speed: 0.7 + (i % 4) * 0.2 };
+                    group.add(m);
+                    motes.push(m);
+                }
+
+                const clock = new THREE.Clock();
+                function renderLoaderFrame() {
+                    if (!running) return;
+                    requestAnimationFrame(renderLoaderFrame);
+                    const t = clock.getElapsedTime();
+                    wireOct.rotation.y = t * 0.75;
+                    wireOct.rotation.x = t * 0.45;
+                    torusA.rotation.z = t * 1.1;
+                    torusB.rotation.z = -t * 1.3;
+                    group.rotation.y = Math.sin(t * 0.8) * 0.25;
+                    for (const m of motes) {
+                        const a = m.userData.ang + t * m.userData.speed;
+                        m.position.set(
+                            Math.cos(a) * m.userData.rad,
+                            m.userData.yOff + Math.sin(t * 1.6 + m.userData.ang) * 0.22,
+                            Math.sin(a) * m.userData.rad * 0.65
+                        );
+                        m.rotation.x = t * 1.4;
+                        m.rotation.y = t * 1.8;
+                    }
+                    renderer.render(scene, camera);
+                }
+                renderLoaderFrame();
+            } catch (_) {
+                // CSS 3D stage stays active smoothly even if Three.js load fails
+            }
+        })();
+
+        // ======================================================================
         // 3D BOTTOM-TO-UP ONE-BY-ONE STAGGERED CONTENT REVEAL ENGINE
         // ======================================================================
         (function init3DScrollReveal() {
@@ -17557,24 +17796,41 @@
                 '.seo-knowledge-section > div',
                 '.seo-knowledge-section details',
                 '.courses-header-wrapper',
+                '#facultyQuestionsSection > div',
                 '#facultyQuestionsGrid > *',
                 '#allCoursesGrid > *',
+                '#page-trimester > div:first-child',
                 '#trimesterGrid > *',
                 '#courseHeaderInfo',
+                '#page-course .course-detail-filters',
                 '#courseResourcesContainer > *',
-                '#favoritesGrid > *',
-                '#page-upload .card'
+                '#page-upload > div:first-child',
+                '#notes-upload-section > div',
+                '#direct-upload-section > div:first-child',
+                '#direct-drop-area-wrapper > div',
+                '#manual-upload-section .upload-stepper',
+                '#page-upload .card',
+                '#page-favorites > h2',
+                '#favoritesContent > .section-title',
+                '#favCoursesGrid > *',
+                '#favResourcesList > *',
+                '#favoritesContent p'
             ].join(', ');
 
             const pendingSet = new Set();
             const observedHorizRows = new Set();
+            const queuedInitialVisible = new Set();
+            const queuedInitialRows = new Set();
             let observer = null;
+            let lastResetPageId = '';
+            let lastResetAt = 0;
 
             function revealElementWithDelay(el, delayMs) {
                 if (!el || el.dataset.qbRevealed === '1') return;
                 el.dataset.qbRevealed = '1';
                 if (observer) observer.unobserve(el);
                 pendingSet.delete(el);
+                queuedInitialVisible.delete(el);
 
                 el.style.setProperty('--qb-reveal-delay', `${delayMs}ms`);
                 el.classList.add('qb-reveal-visible');
@@ -17584,7 +17840,7 @@
                     el.classList.remove('qb-reveal-item', 'qb-reveal-visible', 'qb-reveal-pending');
                     el.style.removeProperty('--qb-reveal-delay');
                 };
-                const timer = setTimeout(cleanup, 860 + delayMs);
+                const timer = setTimeout(cleanup, 940 + delayMs);
                 el.addEventListener('transitionend', (ev) => {
                     if (ev.target === el && ev.propertyName === 'transform') {
                         clearTimeout(timer);
@@ -17597,19 +17853,20 @@
                 if (!row) return;
                 if (observer) observer.unobserve(row);
                 observedHorizRows.delete(row);
+                queuedInitialRows.delete(row);
                 const rowCards = Array.from(row.children).filter(c => c.dataset.qbRevealed !== '1');
                 rowCards.forEach((card, rIdx) => {
-                    revealElementWithDelay(card, Math.min(rIdx, 10) * 50);
+                    revealElementWithDelay(card, Math.min(rIdx, 12) * 65);
                 });
             }
 
             observer = new IntersectionObserver((entries) => {
+                if (!window.__qbLoaderDismissed) return;
                 const entering = entries
                     .filter(e => e.isIntersecting)
                     .map(e => e.target);
                 if (entering.length === 0) return;
 
-                // Sort top-to-bottom, left-to-right so cards pop in sequentially one by one
                 entering.sort((a, b) => {
                     const ra = a.getBoundingClientRect();
                     const rb = b.getBoundingClientRect();
@@ -17625,7 +17882,7 @@
                         continue;
                     }
                     if (el.dataset.qbRevealed !== '1') {
-                        revealElementWithDelay(el, Math.min(stepIdx, 10) * 65);
+                        revealElementWithDelay(el, Math.min(stepIdx, 12) * 80);
                         stepIdx++;
                     }
                 }
@@ -17634,12 +17891,29 @@
                 rootMargin: '0px 0px -12px 0px'
             });
 
-            function scanActivePageReveals(resetUnrevealed = false) {
+            function scanActivePageReveals(resetPage = false) {
                 const activePage = document.querySelector('.page.active');
                 if (!activePage) return;
 
-                if (resetUnrevealed) {
+                if (resetPage) {
+                    const nowTs = performance.now();
+                    if (lastResetPageId === activePage.id && (nowTs - lastResetAt) < 90) {
+                        resetPage = false;
+                    } else {
+                        lastResetPageId = activePage.id;
+                        lastResetAt = nowTs;
+                    }
+                }
+
+                if (resetPage) {
                     observedHorizRows.clear();
+                    Array.from(pendingSet).forEach(el => {
+                        if (activePage.contains(el)) {
+                            if (observer) observer.unobserve(el);
+                            pendingSet.delete(el);
+                            queuedInitialVisible.delete(el);
+                        }
+                    });
                 }
 
                 const candidates = Array.from(activePage.querySelectorAll(REVEAL_SELECTORS));
@@ -17648,7 +17922,7 @@
                 const visibleHorizRows = new Set();
 
                 for (const el of candidates) {
-                    if (resetUnrevealed) {
+                    if (resetPage) {
                         delete el.dataset.qbRevealed;
                         el.classList.remove('qb-reveal-pending', 'qb-reveal-visible', 'qb-reveal-item');
                         el.style.removeProperty('--qb-reveal-delay');
@@ -17662,6 +17936,19 @@
                     el.classList.add('qb-reveal-item', 'qb-reveal-pending');
                     pendingSet.add(el);
 
+                    if (!window.__qbLoaderDismissed) {
+                        // Hold reveals neatly until the 3D loading screen fades out
+                        if (horizRow) {
+                            if (rect.top < viewH * 0.96 && rect.bottom > 0) queuedInitialRows.add(horizRow);
+                            else if (!observedHorizRows.has(horizRow)) { observedHorizRows.add(horizRow); observer.observe(horizRow); }
+                        } else if (rect.top < viewH * 0.96 && rect.bottom > 0) {
+                            queuedInitialVisible.add(el);
+                        } else {
+                            observer.observe(el);
+                        }
+                        continue;
+                    }
+
                     if (horizRow) {
                         if (rect.top < viewH * 0.96 && rect.bottom > 0) {
                             visibleHorizRows.add(horizRow);
@@ -17669,14 +17956,14 @@
                             observedHorizRows.add(horizRow);
                             observer.observe(horizRow);
                         }
-                    } else if (rect.top < viewH * 0.94 && rect.bottom > 0) {
+                    } else if (rect.top < viewH * 0.96 && rect.bottom > 0) {
                         visibleNow.push(el);
                     } else {
                         observer.observe(el);
                     }
                 }
 
-                if (visibleNow.length > 0 || visibleHorizRows.size > 0) {
+                if (window.__qbLoaderDismissed && (visibleNow.length > 0 || visibleHorizRows.size > 0)) {
                     visibleNow.sort((a, b) => {
                         const ra = a.getBoundingClientRect();
                         const rb = b.getBoundingClientRect();
@@ -17686,7 +17973,7 @@
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
                             visibleNow.forEach((el, idx) => {
-                                revealElementWithDelay(el, Math.min(idx, 10) * 60);
+                                revealElementWithDelay(el, Math.min(idx, 12) * 80);
                             });
                             visibleHorizRows.forEach(row => revealHorizontalRow(row));
                         });
@@ -17694,7 +17981,39 @@
                 }
             }
 
+            window.releasePostLoader3DReveals = function() {
+                const activePage = document.querySelector('.page.active');
+                if (!activePage) return;
+                const initialList = Array.from(queuedInitialVisible).filter(el => activePage.contains(el) && el.dataset.qbRevealed !== '1');
+                initialList.sort((a, b) => {
+                    const ra = a.getBoundingClientRect();
+                    const rb = b.getBoundingClientRect();
+                    if (Math.abs(ra.top - rb.top) > 18) return ra.top - rb.top;
+                    return ra.left - rb.left;
+                });
+                const initialRows = Array.from(queuedInitialRows).filter(row => activePage.contains(row));
+                requestAnimationFrame(() => {
+                    initialList.forEach((el, idx) => {
+                        revealElementWithDelay(el, Math.min(idx, 12) * 85);
+                    });
+                    initialRows.forEach((row) => revealHorizontalRow(row));
+                    scanActivePageReveals(false);
+                });
+            };
+
             window.refresh3DContentReveals = scanActivePageReveals;
+
+            // Clicking Dashboard / Courses / Upload / Favorites always replays crisp 3D stagger on that page
+            document.addEventListener('click', (ev) => {
+                const navItem = ev.target.closest('.nav-link, .bottom-nav-item');
+                if (navItem) {
+                    setTimeout(() => scanActivePageReveals(true), 24);
+                    return;
+                }
+                if (ev.target.closest('#btn-mode-direct-upload, #btn-mode-notes-upload, #btn-mode-manual-upload')) {
+                    setTimeout(() => scanActivePageReveals(true), 24);
+                }
+            });
 
             const mainContent = document.querySelector('.main-content');
             let mutRaf = null;
