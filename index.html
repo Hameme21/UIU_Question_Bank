@@ -918,8 +918,10 @@
         .horizontal-scroll {
             display: flex;
             overflow-x: auto;
+            overflow-y: hidden;
             gap: 1rem;
-            padding-bottom: 1rem;
+            padding-top: 0.4rem;
+            padding-bottom: 1.1rem;
             margin-bottom: 2rem;
             scrollbar-width: thin;
         }
@@ -3159,8 +3161,9 @@
         .qb-topbar-left {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            flex-shrink: 0;
+            gap: 0.6rem;
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .qb-btn-back {
@@ -3176,6 +3179,7 @@
             border: 1px solid var(--border);
             cursor: pointer;
             transition: var(--transition);
+            flex-shrink: 0;
         }
 
         .qb-btn-back:hover {
@@ -3188,6 +3192,8 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            min-width: 0;
+            flex: 1 1 auto;
         }
 
         .qb-info-pill {
@@ -3197,12 +3203,13 @@
             color: var(--orange);
             font-weight: 700;
             font-size: 0.8rem;
+            flex-shrink: 0;
         }
 
         .qb-info-title {
             font-weight: 600;
             font-size: 0.88rem;
-            max-width: 320px;
+            max-width: clamp(90px, 16vw, 280px);
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -3212,7 +3219,7 @@
         .qb-topbar-actions {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
             flex-shrink: 0;
         }
 
@@ -4663,6 +4670,31 @@
             }
         }
 
+        /* 3D Bottom-to-Up Staggered Content Reveal Animation */
+        .qb-reveal-item {
+            will-change: transform, opacity;
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+        }
+
+        .qb-reveal-pending {
+            opacity: 0 !important;
+            transform: perspective(1200px) translate3d(0, 56px, -85px) rotateX(16deg) scale(0.94) !important;
+            transform-origin: center bottom;
+        }
+
+        .horizontal-scroll > .qb-reveal-pending {
+            transform: perspective(1000px) translate3d(0, 14px, -45px) rotateX(22deg) scale(0.92) !important;
+        }
+
+        .qb-reveal-visible {
+            opacity: 1 !important;
+            transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1) !important;
+            transition:
+                opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
+                transform 0.74s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .qb-3d-bg-canvas,
             .qb-oil-transition-canvas {
@@ -4671,11 +4703,141 @@
             .page.page-curl-entering {
                 animation: none !important;
             }
+            .qb-reveal-pending,
+            .qb-reveal-visible {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
             .stat-card::after,
-            .course-card::after,
-            .qb-box-card::after {
+            .course-card::after {
                 display: none !important;
             }
+        }
+
+        /* =========================================================
+           ENHANCED PDF TEXT OCR & SCANNED PAGE SELECTOR UI
+           ========================================================= */
+        .qb-pdf-ocr-dropdown-wrapper {
+            position: relative;
+        }
+
+        .qb-btn-ocr {
+            background: rgba(16, 185, 129, 0.14);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.4rem 0.78rem;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .qb-btn-ocr:hover {
+            background: rgba(16, 185, 129, 0.25);
+            border-color: #10b981;
+        }
+
+        .qb-btn-ocr.has-scanned {
+            background: linear-gradient(135deg, rgba(243, 112, 33, 0.24), rgba(16, 185, 129, 0.2));
+            color: #ffedd5;
+            border-color: rgba(243, 112, 33, 0.75);
+            box-shadow: 0 0 14px rgba(243, 112, 33, 0.28);
+        }
+
+        .qb-ocr-scanned-badge {
+            display: none;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.38rem;
+            border-radius: 9999px;
+            background: #f37021;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .qb-btn-ocr.has-scanned .qb-ocr-scanned-badge {
+            display: inline-block;
+        }
+
+        .qb-pdf-ocr-text-span {
+            position: absolute;
+            color: transparent !important;
+            white-space: pre;
+            cursor: text;
+            user-select: text;
+            -webkit-user-select: text;
+            transform-origin: 0 0;
+            line-height: 1;
+        }
+
+        .qb-pdf-ocr-text-span::selection {
+            background: rgba(243, 112, 33, 0.32);
+            color: transparent;
+        }
+
+        .qb-pdf-ocr-drawer {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            width: min(440px, calc(100vw - 24px));
+            max-height: min(64vh, 520px);
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(243, 112, 33, 0.45);
+            border-radius: 14px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+            color: #f8fafc;
+            z-index: 90;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .qb-pdf-ocr-drawer.active {
+            display: flex;
+        }
+
+        .qb-pdf-ocr-drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.65rem 0.85rem;
+            background: rgba(30, 41, 59, 0.95);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .qb-pdf-ocr-drawer-body {
+            padding: 0.85rem;
+            overflow-y: auto;
+            flex: 1;
+            font-family: 'Inter', monospace;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            user-select: text;
+            -webkit-user-select: text;
+            background: #0b1120;
+            color: #e2e8f0;
+        }
+
+        .qb-pdf-ocr-progress {
+            display: none;
+            padding: 0.45rem 0.85rem;
+            background: rgba(16, 185, 129, 0.12);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+            font-size: 0.76rem;
+            color: #6ee7b7;
         }
     </style>
     <script>
@@ -5827,6 +5989,20 @@
                     <i class="fas fa-columns"></i> <span class="qb-btn-text">Split View</span>
                 </button>
 
+                <!-- Enhanced PDF Text OCR Dropdown -->
+                <div class="qb-pdf-ocr-dropdown-wrapper" id="qbPdfOcrDropdownWrapper">
+                    <button type="button" id="qbPdfOcrBtn" class="qb-btn-ocr" onclick="toggleViewerDownloadMenu(event, 'qbPdfOcrMenu')" title="Extract &amp; Make Scanned PDF Text Copyable (OCR)">
+                        <i class="fas fa-magic"></i> <span class="qb-btn-text">OCR Text</span>
+                        <span class="qb-ocr-scanned-badge" id="qbPdfOcrBadge">Scan</span>
+                    </button>
+                    <div class="qb-download-menu" id="qbPdfOcrMenu">
+                        <button type="button" onclick="runPdfPageOcr()"><i class="fas fa-file-alt"></i> OCR Current Page &amp; Copy</button>
+                        <button type="button" onclick="startPdfAreaOcrSnip()"><i class="fas fa-crop-alt"></i> Snip Area OCR (Drag Box)</button>
+                        <button type="button" onclick="runPdfAllPagesOcr()"><i class="fas fa-layer-group"></i> Make All Pages Selectable</button>
+                        <button type="button" onclick="openPdfOcrDrawerFromCache()"><i class="fas fa-align-left"></i> View Extracted Text</button>
+                    </div>
+                </div>
+
                 <!-- Zoom & Page Controls -->
                 <div class="qb-zoom-controls">
                     <button type="button" onclick="zoomViewerDoc(-0.15)" title="Zoom Out" class="qb-btn-icon qb-desktop-zoom-button"><i class="fas fa-search-minus"></i></button>
@@ -6022,6 +6198,19 @@
                         <iframe id="qbSecondaryIframe" src="" frameborder="0"></iframe>
                     </div>
                 </div>
+            </div>
+
+            <!-- Extracted PDF OCR Text Drawer -->
+            <div id="qbPdfOcrDrawer" class="qb-pdf-ocr-drawer" role="region" aria-label="PDF OCR Extracted Text">
+                <div class="qb-pdf-ocr-drawer-header">
+                    <span id="qbPdfOcrDrawerTitle"><i class="fas fa-magic" style="color:#f37021;"></i> Extracted PDF OCR Text</span>
+                    <div style="display:flex; align-items:center; gap:0.35rem;">
+                        <button type="button" onclick="copyPdfOcrDrawerText()" style="background:#f37021; color:#fff; padding:0.25rem 0.6rem; border-radius:6px; font-size:0.75rem; font-weight:700;"><i class="fas fa-copy"></i> Copy</button>
+                        <button type="button" onclick="closePdfOcrDrawer()" style="background:rgba(148,163,184,0.2); color:#e2e8f0; width:26px; height:26px; border-radius:6px; font-size:0.85rem;" title="Close">&times;</button>
+                    </div>
+                </div>
+                <div class="qb-pdf-ocr-progress" id="qbPdfOcrProgressBar">Processing...</div>
+                <div class="qb-pdf-ocr-drawer-body" id="qbPdfOcrDrawerBody"></div>
             </div>
 
             <!-- Adobe PDF Quick Selection Action Toolbar -->
@@ -6651,6 +6840,9 @@
             window.scrollTo(0, 0);
             renderCurrentPage();
             updateDynamicSeoMeta(currentRoute);
+            if (typeof window.refresh3DContentReveals === 'function') {
+                window.refresh3DContentReveals(true);
+            }
         }
 
         function updateDynamicSeoMeta(route) {
@@ -10257,6 +10449,12 @@
                             }
                         }
                     });
+                    try {
+                        await worker.setParameters({
+                            preserve_interword_spaces: '1',
+                            user_defined_dpi: '300'
+                        });
+                    } catch (_) {}
                     return worker;
                 })().catch(err => {
                     sharedWordOcrWorkerPromise = null;
@@ -10266,7 +10464,131 @@
             return sharedWordOcrWorkerPromise;
         }
 
-        async function preprocessImageForOcr(imgSrc) {
+        // Fast O(W*H) Sauvola integral-image binarization + unsharp edge enhancement for academic scans/PDFs
+        function preprocessCanvasForOcr(srcCanvas, options = {}) {
+            const w = Math.max(1, srcCanvas.width);
+            const h = Math.max(1, srcCanvas.height);
+            const minTargetW = options.minWidth || 1600;
+            const maxTargetW = options.maxWidth || 2600;
+            let targetW = w;
+            if (w < minTargetW) {
+                targetW = Math.min(maxTargetW, Math.round(w * Math.min(3.2, minTargetW / w)));
+            } else if (w > maxTargetW) {
+                targetW = maxTargetW;
+            }
+            const targetH = Math.max(1, Math.round((h / w) * targetW));
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = targetW;
+            outCanvas.height = targetH;
+            const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetW, targetH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(srcCanvas, 0, 0, targetW, targetH);
+
+            const imgData = ctx.getImageData(0, 0, targetW, targetH);
+            const d = imgData.data;
+            const n = targetW * targetH;
+            const gray = new Uint8ClampedArray(n);
+
+            let brightCount = 0;
+            for (let i = 0, p = 0; i < n; i++, p += 4) {
+                const a = d[p + 3] / 255;
+                const r = d[p] * a + 255 * (1 - a);
+                const g = d[p + 1] * a + 255 * (1 - a);
+                const b = d[p + 2] * a + 255 * (1 - a);
+                const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+                gray[i] = lum;
+                if (lum >= 215) brightCount++;
+            }
+
+            const effectiveMode = (!options.mode || options.mode === 'auto')
+                ? (brightCount / Math.max(1, n) >= 0.72 ? 'soft' : 'adaptive')
+                : options.mode;
+
+            // Apply 3x3 unsharp boost on uneven/low-contrast scans while keeping clean digital glyphs sharp
+            const shouldSharpen = options.sharpen === true && effectiveMode === 'adaptive';
+            if (shouldSharpen && targetW >= 8 && targetH >= 8) {
+                const sharpened = new Uint8ClampedArray(gray);
+                for (let y = 1; y < targetH - 1; y++) {
+                    const row = y * targetW;
+                    for (let x = 1; x < targetW - 1; x++) {
+                        const idx = row + x;
+                        const blur4 = (gray[idx - 1] + gray[idx + 1] + gray[idx - targetW] + gray[idx + targetW]) * 0.25;
+                        const crisp = gray[idx] + 0.45 * (gray[idx] - blur4);
+                        sharpened[idx] = crisp < 0 ? 0 : crisp > 255 ? 255 : crisp;
+                    }
+                }
+                gray.set(sharpened);
+            }
+
+            if (effectiveMode === 'adaptive') {
+                // Build summed-area tables (integral & squared integral) for O(1)/pixel Sauvola local thresholding
+                const stride = targetW + 1;
+                const intSum = new Float64Array(stride * (targetH + 1));
+                const intSqSum = new Float64Array(stride * (targetH + 1));
+                for (let y = 1; y <= targetH; y++) {
+                    let rowSum = 0;
+                    let rowSq = 0;
+                    const gRow = (y - 1) * targetW;
+                    const sRow = y * stride;
+                    const prevRow = (y - 1) * stride;
+                    for (let x = 1; x <= targetW; x++) {
+                        const v = gray[gRow + x - 1];
+                        rowSum += v;
+                        rowSq += v * v;
+                        intSum[sRow + x] = intSum[prevRow + x] + rowSum;
+                        intSqSum[sRow + x] = intSqSum[prevRow + x] + rowSq;
+                    }
+                }
+
+                const halfWin = options.windowRadius || 15;
+                const k = options.sauvolaK || 0.22;
+                const R = 128;
+                for (let y = 0; y < targetH; y++) {
+                    const y1 = Math.max(0, y - halfWin);
+                    const y2 = Math.min(targetH - 1, y + halfWin);
+                    const rowOffset = y * targetW;
+                    for (let x = 0; x < targetW; x++) {
+                        const x1 = Math.max(0, x - halfWin);
+                        const x2 = Math.min(targetW - 1, x + halfWin);
+                        const area = (x2 - x1 + 1) * (y2 - y1 + 1);
+                        const sum = intSum[(y2 + 1) * stride + (x2 + 1)]
+                            - intSum[y1 * stride + (x2 + 1)]
+                            - intSum[(y2 + 1) * stride + x1]
+                            + intSum[y1 * stride + x1];
+                        const sqSum = intSqSum[(y2 + 1) * stride + (x2 + 1)]
+                            - intSqSum[y1 * stride + (x2 + 1)]
+                            - intSqSum[(y2 + 1) * stride + x1]
+                            + intSqSum[y1 * stride + x1];
+                        const mean = sum / area;
+                        const variance = Math.max(0, sqSum / area - mean * mean);
+                        const std = Math.sqrt(variance);
+                        const thresh = mean * (1 + k * (std / R - 1));
+                        const v = gray[rowOffset + x];
+                        // Soft-knee blend prevents losing faint subscripts on near-threshold pixels
+                        const out = v < thresh - 12 ? 0 : (v > thresh + 14 ? 255 : Math.round(((v - (thresh - 12)) / 26) * 255));
+                        const p = (rowOffset + x) * 4;
+                        d[p] = d[p + 1] = d[p + 2] = out;
+                        d[p + 3] = 255;
+                    }
+                }
+            } else {
+                const contrast = options.contrast || 1.32;
+                for (let i = 0, p = 0; i < n; i++, p += 4) {
+                    const adj = Math.max(0, Math.min(255, ((gray[i] - 128) * contrast) + 128));
+                    d[p] = d[p + 1] = d[p + 2] = adj;
+                    d[p + 3] = 255;
+                }
+            }
+
+            ctx.putImageData(imgData, 0, 0);
+            return outCanvas;
+        }
+
+        async function preprocessImageForOcr(imgSrc, options = {}) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 if (!String(imgSrc).startsWith('data:') && !String(imgSrc).startsWith('blob:')) {
@@ -10274,34 +10596,11 @@
                 }
                 img.onload = () => {
                     try {
-                        const natW = img.naturalWidth || img.width || 1;
-                        const natH = img.naturalHeight || img.height || 1;
-                        let targetW = natW;
-                        if (natW < 1500) targetW = Math.min(2400, Math.round(natW * Math.min(3, 1600 / natW)));
-                        else if (natW > 2600) targetW = 2600;
-                        const targetH = Math.max(1, Math.round((natH / natW) * targetW));
-
-                        const canvas = document.createElement('canvas');
-                        canvas.width = targetW;
-                        canvas.height = targetH;
-                        const ctx = canvas.getContext('2d');
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillRect(0, 0, targetW, targetH);
-                        ctx.imageSmoothingEnabled = true;
-                        ctx.imageSmoothingQuality = 'high';
-                        ctx.drawImage(img, 0, 0, targetW, targetH);
-
-                        // Grayscale + contrast boost for sharper OCR on pasted screenshots/scans
-                        const imgData = ctx.getImageData(0, 0, targetW, targetH);
-                        const d = imgData.data;
-                        const contrast = 1.32;
-                        for (let i = 0; i < d.length; i += 4) {
-                            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                            const adj = Math.max(0, Math.min(255, ((gray - 128) * contrast) + 128));
-                            d[i] = d[i + 1] = d[i + 2] = adj;
-                        }
-                        ctx.putImageData(imgData, 0, 0);
-                        resolve(canvas);
+                        const tmp = document.createElement('canvas');
+                        tmp.width = Math.max(1, img.naturalWidth || img.width || 1);
+                        tmp.height = Math.max(1, img.naturalHeight || img.height || 1);
+                        tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+                        resolve(preprocessCanvasForOcr(tmp, options));
                     } catch (err) {
                         reject(err);
                     }
@@ -10312,7 +10611,7 @@
         }
 
         async function runWordImageOcr(imgSrc, onProgress) {
-            const canvas = await preprocessImageForOcr(imgSrc);
+            const canvas = await preprocessImageForOcr(imgSrc, { mode: 'adaptive', sharpen: true });
             const worker = await getWordOcrWorker(onProgress);
             const result = await worker.recognize(canvas);
             return cleanPdfText(result?.data?.text || '');
@@ -11449,6 +11748,10 @@
                     // Phase 1 complete: all page shells exist with final dimensions; restore scroll immediately
                     restoreViewerScrollAnchor(activeTab);
 
+                    activeTab.scannedPages = new Set();
+                    if (!activeTab.ocrByPage) activeTab.ocrByPage = {};
+                    updatePdfOcrStatusIndicator(activeTab);
+
                     const targetPage = activeTab.scrollAnchor?.pageNum || activeTab.currentPage || 1;
                     const renderOrder = [...pagesMeta].sort((a, b) => Math.abs(a.pageNum - targetPage) - Math.abs(b.pageNum - targetPage));
 
@@ -11464,9 +11767,11 @@
                         if (renderToken !== currentRenderToken) return;
 
                         // Render high-precision selectable text layer (pdfjs-dist TextLayer / renderTextLayer)
+                        let nativeChars = 0;
                         try {
                             const textContent = await item.page.getTextContent();
                             if (renderToken !== currentRenderToken) return;
+                            nativeChars = (textContent?.items || []).reduce((acc, t) => acc + String(t.str || '').trim().length, 0);
                             if (typeof pdfjsLib.TextLayer === 'function') {
                                 const textLayer = new pdfjsLib.TextLayer({
                                     textContentSource: textContent,
@@ -11488,6 +11793,14 @@
                             }
                         } catch (txtErr) {
                             console.warn('Text layer render notice:', txtErr);
+                        }
+
+                        if (nativeChars < 24) {
+                            activeTab.scannedPages.add(item.pageNum);
+                            updatePdfOcrStatusIndicator(activeTab);
+                        }
+                        if (activeTab.ocrByPage[item.pageNum]) {
+                            injectOcrTextLayerForPage(item.pageNum, activeTab.ocrByPage[item.pageNum], item.textLayerDiv);
                         }
 
                         if (renderToken !== currentRenderToken) return;
@@ -12069,7 +12382,7 @@
                     if (currentAnnotationTool === 'highlighter') ctx.globalAlpha = 0.35;
                     ctx.fill();
                     ctx.restore();
-                } else if (['rectangle', 'circle', 'arrow', 'line', 'underline'].includes(currentAnnotationTool)) {
+                } else if (['rectangle', 'circle', 'arrow', 'line', 'underline', 'ocr-snip'].includes(currentAnnotationTool)) {
                     currentShapeStart = coords;
                 } else if (currentAnnotationTool.startsWith('stamp-')) {
                     const stampAnno = {
@@ -12149,20 +12462,25 @@
                         ctx.stroke();
                     }
                     ctx.restore();
-                } else if (['rectangle', 'circle', 'arrow', 'line', 'underline'].includes(currentAnnotationTool) && currentShapeStart) {
+                } else if (['rectangle', 'circle', 'arrow', 'line', 'underline', 'ocr-snip'].includes(currentAnnotationTool) && currentShapeStart) {
                     drawPageAnnotations(canvas, pageNum, scale);
                     const ctx = canvas.getContext('2d');
                     ctx.save();
-                    ctx.strokeStyle = currentAnnotationColor;
+                    ctx.strokeStyle = currentAnnotationTool === 'ocr-snip' ? '#f37021' : currentAnnotationColor;
                     ctx.fillStyle = currentAnnotationColor;
-                    ctx.lineWidth = currentAnnotationStrokeWidth * scale;
+                    ctx.lineWidth = (currentAnnotationTool === 'ocr-snip' ? 2.5 : currentAnnotationStrokeWidth) * scale;
                     ctx.lineCap = 'round';
 
-                    if (currentAnnotationTool === 'rectangle') {
+                    if (currentAnnotationTool === 'rectangle' || currentAnnotationTool === 'ocr-snip') {
                         const x = Math.min(currentShapeStart.x, coords.x) * scale;
                         const y = Math.min(currentShapeStart.y, coords.y) * scale;
                         const w = Math.abs(coords.x - currentShapeStart.x) * scale;
                         const h = Math.abs(coords.y - currentShapeStart.y) * scale;
+                        if (currentAnnotationTool === 'ocr-snip') {
+                            ctx.fillStyle = 'rgba(243, 112, 33, 0.14)';
+                            ctx.fillRect(x, y, w, h);
+                            ctx.setLineDash([6 * scale, 4 * scale]);
+                        }
                         ctx.strokeRect(x, y, w, h);
                     } else if (currentAnnotationTool === 'circle') {
                         const cx = ((currentShapeStart.x + coords.x) / 2) * scale;
@@ -12262,6 +12580,19 @@
                     currentTab.redoStack = [];
                     persistAnnotations(currentTab.id, currentTab.annotations);
                     currentShapeStart = null;
+                } else if (currentAnnotationTool === 'ocr-snip' && currentShapeStart) {
+                    const x = Math.min(currentShapeStart.x, coords.x);
+                    const y = Math.min(currentShapeStart.y, coords.y);
+                    const w = Math.abs(coords.x - currentShapeStart.x);
+                    const h = Math.abs(coords.y - currentShapeStart.y);
+                    currentShapeStart = null;
+                    drawPageAnnotations(canvas, pageNum, scale);
+                    setAnnotationTool('select');
+                    if (w >= 10 && h >= 8) {
+                        runPdfCropOcr(pageNum, { x, y, w, h });
+                    } else {
+                        showToast('Drag a slightly larger box over the text to OCR.', 'info');
+                    }
                 } else if (['rectangle', 'circle', 'arrow', 'line'].includes(currentAnnotationTool) && currentShapeStart) {
                     const shapeAnno = {
                         type: currentAnnotationTool,
@@ -12630,7 +12961,7 @@
         };
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.qb-download-dropdown-wrapper')) {
+            if (!e.target.closest('.qb-download-dropdown-wrapper, .qb-pdf-ocr-dropdown-wrapper')) {
                 document.querySelectorAll('.qb-download-menu').forEach(menu => menu.classList.remove('active'));
             }
         });
@@ -12840,16 +13171,372 @@
             }
         });
 
-        // Clean & normalize PDF text copied from text layers
+        // Clean & normalize PDF / OCR text (ligatures, soft hyphens, broken line wraps, whitespace)
         window.cleanPdfText = function(rawText) {
             if (!rawText) return '';
             return rawText
+                .replace(/\uFB00/g, 'ff')
+                .replace(/\uFB01/g, 'fi')
+                .replace(/\uFB02/g, 'fl')
+                .replace(/\uFB03/g, 'ffi')
+                .replace(/\uFB04/g, 'ffl')
+                .replace(/[\u2018\u2019]/g, "'")
+                .replace(/[\u201C\u201D]/g, '"')
+                .replace(/\u00A0/g, ' ')
+                .replace(/[\u200B-\u200D\uFEFF]/g, '')
                 .replace(/(\b[a-zA-Z]+)-\s*[\r\n]+\s*([a-zA-Z]+\b)/g, '$1$2')
                 .replace(/\u00AD/g, '')
                 .replace(/\r\n/g, '\n')
                 .replace(/[ \t]+$/gm, '')
                 .replace(/\n{3,}/g, '\n\n')
                 .trim();
+        };
+
+        // ==========================================
+        // ENHANCED PDF OCR ENGINE (ADAPTIVE SAUVOLA + SELECTABLE LAYER + AREA SNIP)
+        // ==========================================
+        function updatePdfOcrStatusIndicator(tab) {
+            const btn = document.getElementById('qbPdfOcrBtn');
+            const badge = document.getElementById('qbPdfOcrBadge');
+            if (!btn || !tab) return;
+            const scannedCount = tab.scannedPages ? tab.scannedPages.size : 0;
+            const doneCount = tab.ocrByPage ? Object.keys(tab.ocrByPage).length : 0;
+            btn.classList.toggle('has-scanned', scannedCount > 0 && doneCount < scannedCount);
+            if (badge) {
+                badge.textContent = doneCount > 0 ? `${doneCount}/${tab.totalPages || doneCount}` : 'Scan';
+            }
+        }
+
+        function setPdfOcrDrawerState({ visible, title, progressText, bodyText }) {
+            const drawer = document.getElementById('qbPdfOcrDrawer');
+            const titleEl = document.getElementById('qbPdfOcrDrawerTitle');
+            const progEl = document.getElementById('qbPdfOcrProgressBar');
+            const bodyEl = document.getElementById('qbPdfOcrDrawerBody');
+            if (!drawer) return;
+            if (visible !== undefined) drawer.classList.toggle('active', Boolean(visible));
+            if (title && titleEl) {
+                titleEl.textContent = title;
+            }
+            if (progEl) {
+                if (progressText) {
+                    progEl.style.display = 'block';
+                    progEl.textContent = progressText;
+                } else {
+                    progEl.style.display = 'none';
+                }
+            }
+            if (bodyText !== undefined && bodyEl) {
+                bodyEl.textContent = bodyText;
+            }
+        }
+
+        window.closePdfOcrDrawer = function() {
+            setPdfOcrDrawerState({ visible: false });
+        };
+
+        window.copyPdfOcrDrawerText = async function() {
+            const bodyEl = document.getElementById('qbPdfOcrDrawerBody');
+            const text = cleanPdfText(bodyEl?.textContent || '');
+            if (!text) {
+                showToast('No extracted OCR text to copy yet.', 'info');
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Extracted OCR text copied!', 'success');
+            } catch (_) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Extracted OCR text copied!', 'success');
+            }
+        };
+
+        async function renderPdfPageOffscreenForOcr(pdfDoc, pageNum, rotation = 0, cropPts = null) {
+            const page = await pdfDoc.getPage(pageNum);
+            const baseVp = page.getViewport({ scale: 1, rotation });
+            const targetScale = cropPts
+                ? Math.min(4.0, Math.max(2.6, 1800 / Math.max(60, cropPts.w)))
+                : Math.min(3.5, Math.max(2.25, 2000 / Math.max(200, baseVp.width)));
+            const vp = page.getViewport({ scale: targetScale, rotation });
+
+            const fullCanvas = document.createElement('canvas');
+            fullCanvas.width = Math.max(1, Math.round(vp.width));
+            fullCanvas.height = Math.max(1, Math.round(vp.height));
+            const ctx = fullCanvas.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, fullCanvas.width, fullCanvas.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+            let targetCanvas = fullCanvas;
+            if (cropPts) {
+                const sx = Math.max(0, Math.floor(cropPts.x * targetScale));
+                const sy = Math.max(0, Math.floor(cropPts.y * targetScale));
+                const sw = Math.max(8, Math.min(fullCanvas.width - sx, Math.ceil(cropPts.w * targetScale)));
+                const sh = Math.max(8, Math.min(fullCanvas.height - sy, Math.ceil(cropPts.h * targetScale)));
+                const cropCanvas = document.createElement('canvas');
+                cropCanvas.width = sw;
+                cropCanvas.height = sh;
+                cropCanvas.getContext('2d').drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+                targetCanvas = cropCanvas;
+            }
+
+            const preprocessed = preprocessCanvasForOcr(targetCanvas, {
+                mode: 'auto',
+                sharpen: true,
+                minWidth: cropPts ? 1200 : 1800,
+                maxWidth: 2600
+            });
+            return {
+                canvas: preprocessed,
+                ocrCanvasWidth: preprocessed.width,
+                ocrCanvasHeight: preprocessed.height
+            };
+        }
+
+        function injectOcrTextLayerForPage(pageNum, ocrRecord, explicitContainer = null) {
+            if (!ocrRecord || !Array.isArray(ocrRecord.lines) || ocrRecord.lines.length === 0) return;
+            const container = explicitContainer || document.querySelector(`.qb-page-container[data-page-num="${pageNum}"] .qb-pdf-text-layer`);
+            if (!container) return;
+
+            container.querySelectorAll('.qb-pdf-ocr-text-span').forEach(el => el.remove());
+
+            const containerW = parseFloat(container.style.width) || container.clientWidth || 1;
+            const containerH = parseFloat(container.style.height) || container.clientHeight || 1;
+            const scaleX = containerW / Math.max(1, ocrRecord.imgW);
+            const scaleY = containerH / Math.max(1, ocrRecord.imgH);
+
+            const frag = document.createDocumentFragment();
+            for (const line of ocrRecord.lines) {
+                if (!line.text || !line.bbox) continue;
+                const b = line.bbox;
+                const boxH = Math.max(8, (b.y1 - b.y0) * scaleY);
+                const span = document.createElement('span');
+                span.className = 'qb-pdf-ocr-text-span';
+                span.style.left = `${(b.x0 * scaleX).toFixed(2)}px`;
+                span.style.top = `${(b.y0 * scaleY).toFixed(2)}px`;
+                span.style.fontSize = `${(boxH * 0.88).toFixed(2)}px`;
+                span.style.width = `${Math.max(4, (b.x1 - b.x0) * scaleX).toFixed(2)}px`;
+                span.style.height = `${boxH.toFixed(2)}px`;
+                span.textContent = line.text + '\n';
+                frag.appendChild(span);
+            }
+            container.appendChild(frag);
+        }
+
+        async function recognizePdfPageWithTesseract(pdfDoc, pageNum, rotation = 0, onStatus = null, cropPts = null) {
+            const rendered = await renderPdfPageOffscreenForOcr(pdfDoc, pageNum, rotation, cropPts);
+            const worker = await getWordOcrWorker((m) => {
+                if (typeof onStatus === 'function' && m && m.status) {
+                    const pct = typeof m.progress === 'number' ? ` (${Math.round(m.progress * 100)}%)` : '';
+                    onStatus(`${m.status}${pct}`);
+                }
+            });
+            const result = await worker.recognize(rendered.canvas);
+            const text = cleanPdfText(result?.data?.text || '');
+            const lines = (result?.data?.lines || []).map(l => ({
+                text: cleanPdfText(l.text || ''),
+                bbox: l.bbox ? { x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.bbox.y1 } : null
+            })).filter(l => l.text && l.bbox);
+            const confidence = typeof result?.data?.confidence === 'number' ? Math.round(result.data.confidence) : null;
+            return {
+                text,
+                lines,
+                confidence,
+                imgW: rendered.ocrCanvasWidth,
+                imgH: rendered.ocrCanvasHeight
+            };
+        }
+
+        window.runPdfPageOcr = async function(targetPageNum = null, opts = {}) {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            if (!pdfDoc) {
+                showToast('PDF OCR is available when the PDF document finishes rendering.', 'info');
+                return;
+            }
+            const pageNum = Math.max(1, Math.min(pdfDoc.numPages, targetPageNum || activeTab.currentPage || 1));
+            if (!activeTab.ocrByPage) activeTab.ocrByPage = {};
+
+            setPdfOcrDrawerState({
+                visible: true,
+                title: `PDF OCR — Page ${pageNum} / ${pdfDoc.numPages}`,
+                progressText: `Enhancing Page ${pageNum} (adaptive threshold & sharpen)...`,
+                bodyText: activeTab.ocrByPage[pageNum]?.text || ''
+            });
+
+            try {
+                const ocrRecord = await recognizePdfPageWithTesseract(
+                    pdfDoc,
+                    pageNum,
+                    activeTab.rotation || 0,
+                    (msg) => setPdfOcrDrawerState({ progressText: `Page ${pageNum}: ${msg}` })
+                );
+                activeTab.ocrByPage[pageNum] = ocrRecord;
+                injectOcrTextLayerForPage(pageNum, ocrRecord);
+                updatePdfOcrStatusIndicator(activeTab);
+
+                const confTag = ocrRecord.confidence !== null ? ` · ~${ocrRecord.confidence}% conf.` : '';
+                setPdfOcrDrawerState({
+                    visible: true,
+                    title: `PDF OCR — Page ${pageNum} / ${pdfDoc.numPages}${confTag}`,
+                    progressText: null,
+                    bodyText: ocrRecord.text || '(No readable text detected on this page.)'
+                });
+
+                if (ocrRecord.text && opts.copy !== false) {
+                    try {
+                        await navigator.clipboard.writeText(ocrRecord.text);
+                        showToast(`Page ${pageNum} text extracted & copied! Select text directly on page too.`, 'success');
+                    } catch (_) {
+                        showToast(`Page ${pageNum} OCR complete — click Copy inside the drawer.`, 'success');
+                    }
+                }
+            } catch (err) {
+                console.error('PDF Page OCR error:', err);
+                setPdfOcrDrawerState({
+                    progressText: null,
+                    bodyText: 'Failed to run OCR on this PDF page. Check network connection for OCR model or try Snip Area OCR.'
+                });
+                showToast('PDF OCR encountered an error.', 'error');
+            }
+        };
+
+        window.runPdfAllPagesOcr = async function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            if (!pdfDoc) {
+                showToast('Please wait for the PDF to load first.', 'info');
+                return;
+            }
+            if (!activeTab.ocrByPage) activeTab.ocrByPage = {};
+            const tabIdAtStart = activeTab.id;
+            const combined = [];
+
+            setPdfOcrDrawerState({
+                visible: true,
+                title: `Full PDF OCR (${pdfDoc.numPages} pages)`,
+                progressText: `Starting OCR across ${pdfDoc.numPages} pages...`,
+                bodyText: ''
+            });
+
+            try {
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    if (openViewerTabs[activeViewerTabIndex]?.id !== tabIdAtStart) return;
+                    let rec = activeTab.ocrByPage[p];
+                    if (!rec) {
+                        rec = await recognizePdfPageWithTesseract(
+                            pdfDoc,
+                            p,
+                            activeTab.rotation || 0,
+                            (msg) => setPdfOcrDrawerState({ progressText: `Page ${p} / ${pdfDoc.numPages}: ${msg}` })
+                        );
+                        activeTab.ocrByPage[p] = rec;
+                        injectOcrTextLayerForPage(p, rec);
+                        updatePdfOcrStatusIndicator(activeTab);
+                    }
+                    if (rec?.text) {
+                        combined.push(`--- Page ${p} ---\n${rec.text}`);
+                    }
+                    setPdfOcrDrawerState({ bodyText: combined.join('\n\n') });
+                }
+
+                const finalOut = combined.join('\n\n');
+                setPdfOcrDrawerState({
+                    visible: true,
+                    title: `Full PDF OCR Complete (${pdfDoc.numPages} pages)`,
+                    progressText: null,
+                    bodyText: finalOut || '(No readable text detected.)'
+                });
+                if (finalOut) {
+                    showToast(`All ${pdfDoc.numPages} pages are now selectable & copyable!`, 'success');
+                }
+            } catch (err) {
+                console.error('All-page PDF OCR error:', err);
+                setPdfOcrDrawerState({ progressText: null });
+                showToast('Stopped full-document OCR due to an error.', 'error');
+            }
+        };
+
+        window.startPdfAreaOcrSnip = function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab || !loadedPdfDocs[activeTab.pdfUrl]) {
+                showToast('Open a PDF page first to snip an area for OCR.', 'info');
+                return;
+            }
+            setAnnotationTool('ocr-snip');
+            showToast('Drag a box over any equation, question, or scan area to OCR & copy it.', 'info');
+        };
+
+        async function runPdfCropOcr(pageNum, cropPts) {
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            if (!pdfDoc) return;
+
+            setPdfOcrDrawerState({
+                visible: true,
+                title: `Area Snip OCR (Page ${pageNum})`,
+                progressText: 'Enhancing cropped region & recognizing text...',
+                bodyText: ''
+            });
+            try {
+                const ocrRecord = await recognizePdfPageWithTesseract(
+                    pdfDoc,
+                    pageNum,
+                    activeTab.rotation || 0,
+                    (msg) => setPdfOcrDrawerState({ progressText: `Snip OCR: ${msg}` }),
+                    cropPts
+                );
+                const confTag = ocrRecord.confidence !== null ? ` · ~${ocrRecord.confidence}% conf.` : '';
+                setPdfOcrDrawerState({
+                    visible: true,
+                    title: `Area Snip OCR (Page ${pageNum}${confTag})`,
+                    progressText: null,
+                    bodyText: ocrRecord.text || '(No readable text detected inside selection box.)'
+                });
+                if (ocrRecord.text) {
+                    try {
+                        await navigator.clipboard.writeText(ocrRecord.text);
+                        showToast('Snip text extracted & copied to clipboard!', 'success');
+                    } catch (_) {
+                        showToast('Snip text extracted!', 'success');
+                    }
+                }
+            } catch (err) {
+                console.error('Crop OCR error:', err);
+                setPdfOcrDrawerState({ progressText: null, bodyText: 'Failed to recognize text in selected box.' });
+                showToast('Area snip OCR failed.', 'error');
+            }
+        }
+
+        window.openPdfOcrDrawerFromCache = function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const cache = activeTab.ocrByPage || {};
+            const keys = Object.keys(cache).map(Number).sort((a, b) => a - b);
+            if (keys.length === 0) {
+                runPdfPageOcr(activeTab.currentPage || 1);
+                return;
+            }
+            const combined = keys.map(k => `--- Page ${k} ---\n${cache[k]?.text || ''}`).join('\n\n');
+            setPdfOcrDrawerState({
+                visible: true,
+                title: `Extracted OCR Text (${keys.length} page${keys.length === 1 ? '' : 's'})`,
+                progressText: null,
+                bodyText: combined
+            });
         };
 
         // Automatic copy interceptor for clean PDF copying
@@ -16442,7 +17129,61 @@
                 mistPlane.position.set(0, 0, -5.5);
                 scene.add(mistPlane);
 
-                // Floating Curl-Field Knowledge Micro-Particles
+                function stepPendulumPhysics(state, capAccelX, capAccelY, dt, gravity = 14.5, length = 0.72, damping = 2.1) {
+                    const angularAccel = -(gravity / length) * Math.sin(state.angle) - (capAccelX / length) * Math.cos(state.angle) - damping * state.omega;
+                    state.omega += angularAccel * dt;
+                    state.angle = Math.max(-0.95, Math.min(0.95, state.angle + state.omega * dt));
+                    const rollAccel = -(gravity / length) * Math.sin(state.roll) + (capAccelY / length) * Math.cos(state.roll) - damping * state.rollOmega;
+                    state.rollOmega += rollAccel * dt;
+                    state.roll = Math.max(-0.75, Math.min(0.75, state.roll + state.rollOmega * dt));
+                }
+
+                function resolveParticleCollisions(particles, restitution = 0.78) {
+                    const len = particles.length;
+                    for (let i = 0; i < len; i++) {
+                        for (let j = i + 1; j < len; j++) {
+                            const a = particles[i];
+                            const b = particles[j];
+                            const dx = b.pos.x - a.pos.x;
+                            const dy = b.pos.y - a.pos.y;
+                            const dz = b.pos.z - a.pos.z;
+                            const minDist = a.radius + b.radius;
+                            const distSq = dx * dx + dy * dy + dz * dz;
+                            if (distSq > 1e-8 && distSq < minDist * minDist) {
+                                const dist = Math.sqrt(distSq);
+                                const nx = dx / dist;
+                                const ny = dy / dist;
+                                const nz = dz / dist;
+                                const overlap = minDist - dist;
+                                const invMassA = 1 / a.mass;
+                                const invMassB = 1 / b.mass;
+                                const invSum = invMassA + invMassB;
+                                a.pos.x -= nx * overlap * (invMassA / invSum);
+                                a.pos.y -= ny * overlap * (invMassA / invSum);
+                                a.pos.z -= nz * overlap * (invMassA / invSum);
+                                b.pos.x += nx * overlap * (invMassB / invSum);
+                                b.pos.y += ny * overlap * (invMassB / invSum);
+                                b.pos.z += nz * overlap * (invMassB / invSum);
+
+                                const rvx = b.vel.x - a.vel.x;
+                                const rvy = b.vel.y - a.vel.y;
+                                const rvz = b.vel.z - a.vel.z;
+                                const velAlongNormal = rvx * nx + rvy * ny + rvz * nz;
+                                if (velAlongNormal < 0) {
+                                    const jImpulse = (-(1 + restitution) * velAlongNormal) / invSum;
+                                    a.vel.x -= jImpulse * invMassA * nx;
+                                    a.vel.y -= jImpulse * invMassA * ny;
+                                    a.vel.z -= jImpulse * invMassA * nz;
+                                    b.vel.x += jImpulse * invMassB * nx;
+                                    b.vel.y += jImpulse * invMassB * ny;
+                                    b.vel.z += jImpulse * invMassB * nz;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Floating Physics-Driven Curl-Field Knowledge Micro-Particles (Elastic Collisions + Buoyancy + Drag)
                 const curlGroup = new THREE.Group();
                 scene.add(curlGroup);
                 const particleMatOrange = new THREE.MeshPhysicalMaterial({
@@ -16467,11 +17208,16 @@
                     );
                     mesh.position.copy(basePos);
                     curlGroup.add(mesh);
+                    const mass = 0.75 + (i % 4) * 0.25;
                     curlParticles.push({
                         mesh,
-                        basePos,
+                        basePos: { x: basePos.x, y: basePos.y, z: basePos.z },
+                        pos: { x: basePos.x, y: basePos.y, z: basePos.z },
+                        vel: { x: (side * -0.15), y: ((i % 3) - 1) * 0.12, z: 0 },
+                        radius: 0.15,
+                        mass,
                         phase: i * 0.85,
-                        speed: 0.45 + (i % 4) * 0.14
+                        spin: { x: 0.65 + (i % 3) * 0.22, y: 0.9 + (i % 4) * 0.18 }
                     });
                 }
 
@@ -16480,11 +17226,52 @@
                 scene.add(eduGroup);
                 let mixer = null;
                 const oilMaterials = [];
+                const physicsBodies = [];
+                let tasselNode = null;
+                let gradCapBody = null;
+                const tasselPendulum = { angle: 0, omega: 0, roll: 0, rollOmega: 0 };
+
+                const BODY_SPECS = {
+                    EduOpenBook: { mass: 2.8, stiffness: 16.0, damping: 4.8, radius: 1.25, aeroTilt: 0.16, scrollPos: [0.45, -0.35, 0.55], scrollRot: [-0.28, 0.32, -0.18] },
+                    EduGradCap: { mass: 1.4, stiffness: 22.0, damping: 4.2, radius: 0.95, aeroTilt: 0.24, scrollPos: [-0.42, 0.45, 0.48], scrollRot: [0.22, -0.38, 0.24] },
+                    EduAlgorithmGyro: { mass: 2.0, stiffness: 19.0, damping: 4.5, radius: 1.0, aeroTilt: 0.12, scrollPos: [0.0, -0.55, 0.95], scrollRot: [1.25, 2.1, 0.75] },
+                    EduDiplomaScroll: { mass: 1.7, stiffness: 18.0, damping: 4.4, radius: 0.85, aeroTilt: 0.20, scrollPos: [0.35, 0.68, 0.42], scrollRot: [0.35, 1.4, -0.25] },
+                    EduStylusPen: { mass: 0.95, stiffness: 25.0, damping: 4.0, radius: 0.7, aeroTilt: 0.28, scrollPos: [-0.38, 0.62, 0.46], scrollRot: [-0.25, 1.8, 0.32] },
+                    CurlingExamSheetA: { mass: 0.75, stiffness: 15.0, damping: 3.4, radius: 0.95, aeroTilt: 0.36, scrollPos: [-0.28, 0.75, 0.60], scrollRot: [-0.22, 0.35, 0.20] },
+                    CurlingExamSheetB: { mass: 0.75, stiffness: 15.0, damping: 3.4, radius: 0.95, aeroTilt: 0.36, scrollPos: [0.28, -0.65, 0.60], scrollRot: [0.24, -0.35, -0.22] },
+                    OilCurlRibbon: { mass: 2.4, stiffness: 11.0, damping: 3.8, radius: 1.5, aeroTilt: 0.10, scrollPos: [0.0, 0.35, 0.72], scrollRot: [0.28, 3.14, 0.22] }
+                };
+
+                const morphCurlMeshes = [];
 
                 const loader = new GLTFLoader();
                 loader.load('./assets/3d/uiu-edu-scene.glb', (gltf) => {
                     const root = gltf.scene;
                     root.traverse((obj) => {
+                        if (obj.name === 'GradTasselPivot') {
+                            tasselNode = obj;
+                        }
+                        if (obj.isMesh && Array.isArray(obj.morphTargetInfluences) && obj.morphTargetInfluences.length > 0) {
+                            morphCurlMeshes.push(obj);
+                        }
+                        if (BODY_SPECS[obj.name]) {
+                            const spec = BODY_SPECS[obj.name];
+                            const body = {
+                                obj,
+                                ...spec,
+                                offset: new THREE.Vector3(),
+                                vel: new THREE.Vector3(),
+                                prevVel: new THREE.Vector3(),
+                                animBasePos: obj.position.clone(),
+                                animBaseRot: obj.rotation.clone(),
+                                scrollShiftPos: new THREE.Vector3(),
+                                scrollShiftRot: new THREE.Vector3(),
+                                aeroPitch: 0,
+                                aeroRoll: 0
+                            };
+                            physicsBodies.push(body);
+                            if (obj.name === 'EduGradCap') gradCapBody = body;
+                        }
                         if (obj.isMesh && obj.material) {
                             const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
                             mats.forEach((m, mIdx) => {
@@ -16513,7 +17300,7 @@
 
                     if (Array.isArray(gltf.animations) && gltf.animations.length > 0) {
                         mixer = new THREE.AnimationMixer(root);
-                        mixer.timeScale = 0.72;
+                        mixer.timeScale = 0.75;
                         gltf.animations.forEach((clip) => {
                             mixer.clipAction(clip).play();
                         });
@@ -16528,17 +17315,46 @@
                     for (const mat of oilMaterials) {
                         mat.color.setHex(oilTint);
                     }
+                    // Theme oil shift applies a gentle upward buoyant impulse wave across bodies
+                    for (const b of physicsBodies) {
+                        b.vel.y += 1.45 / b.mass;
+                    }
                 };
 
                 const pointerTarget = { x: 0, y: 0 };
                 const pointerCurrent = { x: 0, y: 0 };
+                const pointerVel = { x: 0, y: 0 };
+                let lastScrollY = window.scrollY;
+                let scrollImpulseY = 0;
+
                 window.addEventListener('pointermove', (e) => {
-                    pointerTarget.x = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-                    pointerTarget.y = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+                    const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+                    const ny = -(e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+                    pointerVel.x = Math.max(-12, Math.min(12, (nx - pointerTarget.x) * 38));
+                    pointerVel.y = Math.max(-12, Math.min(12, (ny - pointerTarget.y) * 38));
+                    pointerTarget.x = nx;
+                    pointerTarget.y = ny;
+                }, { passive: true });
+
+                window.addEventListener('scroll', () => {
+                    const dy = window.scrollY - lastScrollY;
+                    lastScrollY = window.scrollY;
+                    scrollImpulseY = Math.max(-14, Math.min(14, scrollImpulseY + dy * 0.045));
                 }, { passive: true });
                 window.addEventListener('resize', updateResponsiveCamera, { passive: true });
 
                 const clock = new THREE.Clock();
+                const tmpWorldPos = new THREE.Vector3();
+                let scrollProgressTarget = 0;
+                let scrollProgressSmooth = 0;
+
+                function computeScrollProgress() {
+                    const maxScroll = Math.max(400, document.documentElement.scrollHeight - window.innerHeight);
+                    return Math.max(0, Math.min(1, window.scrollY / maxScroll));
+                }
+                scrollProgressTarget = computeScrollProgress();
+                scrollProgressSmooth = scrollProgressTarget;
+
                 function isViewerModalActive() {
                     const viewer = document.getElementById('fullBrowserViewer');
                     return Boolean(viewer && viewer.classList.contains('active'));
@@ -16553,34 +17369,160 @@
 
                     const dt = Math.min(0.05, clock.getDelta());
                     const elapsed = clock.elapsedTime;
+                    scrollProgressTarget = computeScrollProgress();
+                    scrollProgressSmooth += (scrollProgressTarget - scrollProgressSmooth) * Math.min(1, dt * 6.5);
 
-                    if (mixer) mixer.update(dt);
+                    if (mixer) {
+                        // Reset scroll & physics displacements before mixer evaluates keyframe tracks
+                        for (const b of physicsBodies) {
+                            b.obj.position.sub(b.offset).sub(b.scrollShiftPos);
+                            b.obj.rotation.x -= (b.aeroPitch + b.scrollShiftRot.x);
+                            b.obj.rotation.y -= b.scrollShiftRot.y;
+                            b.obj.rotation.z -= (b.aeroRoll + b.scrollShiftRot.z);
+                        }
+                        mixer.update(dt);
+                        for (const b of physicsBodies) {
+                            b.animBasePos.copy(b.obj.position);
+                            b.animBaseRot.copy(b.obj.rotation);
+                        }
+                    }
 
-                    mistUniforms.uTime.value = elapsed;
+                    // Scroll-driven 3D camera dolly & orbital tilt
+                    const baseCamZ = (window.innerWidth / Math.max(1, window.innerHeight)) < 0.85 ? 11.8 : 9.4;
+                    camera.position.z = baseCamZ - scrollProgressSmooth * 1.45;
+                    camera.position.x = Math.sin(scrollProgressSmooth * Math.PI) * 0.62 + pointerCurrent.x * 0.25;
+                    camera.position.y = 0.15 - scrollProgressSmooth * 0.42 + pointerCurrent.y * 0.15;
+                    camera.lookAt(0, -scrollProgressSmooth * 0.18, 0);
+
+                    mistUniforms.uTime.value = elapsed + scrollProgressSmooth * 3.5;
                     mistUniforms.uThemeMix.value += (targetThemeMix - mistUniforms.uThemeMix.value) * Math.min(1, dt * 3.2);
 
-                    pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * Math.min(1, dt * 4.0);
-                    pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * Math.min(1, dt * 4.0);
-                    mistUniforms.uPointer.value.set(pointerCurrent.x, pointerCurrent.y);
+                    pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * Math.min(1, dt * 5.0);
+                    pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * Math.min(1, dt * 5.0);
+                    pointerVel.x *= Math.exp(-dt * 8.0);
+                    pointerVel.y *= Math.exp(-dt * 8.0);
+                    mistUniforms.uPointer.value.set(pointerCurrent.x, pointerCurrent.y + scrollProgressSmooth * 0.35);
 
-                    const scrollNorm = Math.min(1.5, window.scrollY / 900);
-                    eduGroup.rotation.y = pointerCurrent.x * 0.11 + Math.sin(elapsed * 0.25) * 0.04;
-                    eduGroup.rotation.x = pointerCurrent.y * -0.07 + scrollNorm * 0.14;
-                    eduGroup.position.y = Math.sin(elapsed * 0.5) * 0.08 + scrollNorm * 0.35;
+                    // Pointer wake in 3D world space (z ~ 0 plane)
+                    const ptrWorldX = pointerCurrent.x * 5.0;
+                    const ptrWorldY = pointerCurrent.y * 2.9;
 
-                    // Curl-field harmonic motion on micro particles
+                    // Sub-stepped Semi-Implicit Euler Rigid-Body Spring-Damper + Fluid Drag + Scroll Buoyancy Physics
+                    const subSteps = 2;
+                    const subDt = dt / subSteps;
+                    for (let s = 0; s < subSteps; s++) {
+                        for (const b of physicsBodies) {
+                            b.prevVel.copy(b.vel);
+
+                            // 1. Hooke restoring spring back to Blender animation trajectory
+                            const fxSpring = -b.stiffness * b.offset.x;
+                            const fySpring = -b.stiffness * b.offset.y;
+                            const fzSpring = -b.stiffness * b.offset.z;
+
+                            // 2. Linear + quadratic fluid/oil drag
+                            const speed = b.vel.length();
+                            const dragMag = b.damping + 0.65 * speed;
+                            const fxDrag = -dragMag * b.vel.x;
+                            const fyDrag = -dragMag * b.vel.y;
+                            const fzDrag = -dragMag * b.vel.z;
+
+                            // 3. Pointer fluid wake & soft repulsion force
+                            tmpWorldPos.copy(b.animBasePos).add(b.offset);
+                            const dx = tmpWorldPos.x - ptrWorldX;
+                            const dy = tmpWorldPos.y - ptrWorldY;
+                            const distSq = dx * dx + dy * dy + 0.65;
+                            const wakeFalloff = Math.exp(-distSq * 0.28);
+                            const fxWake = (dx * 1.4 + pointerVel.x * 0.85) * wakeFalloff;
+                            const fyWake = (dy * 1.4 + pointerVel.y * 0.85) * wakeFalloff;
+                            const fzWake = -0.65 * wakeFalloff;
+
+                            // 4. Vertical scroll buoyancy/inertia
+                            const fyScroll = -scrollImpulseY * (1.2 / b.mass);
+
+                            const ax = (fxSpring + fxDrag + fxWake) / b.mass;
+                            const ay = (fySpring + fyDrag + fyWake + fyScroll) / b.mass;
+                            const az = (fzSpring + fzDrag + fzWake) / b.mass;
+
+                            b.vel.x += ax * subDt;
+                            b.vel.y += ay * subDt;
+                            b.vel.z += az * subDt;
+
+                            b.offset.x = Math.max(-1.6, Math.min(1.6, b.offset.x + b.vel.x * subDt));
+                            b.offset.y = Math.max(-1.4, Math.min(1.4, b.offset.y + b.vel.y * subDt));
+                            b.offset.z = Math.max(-1.2, Math.min(1.2, b.offset.z + b.vel.z * subDt));
+                        }
+
+                        // Coupled damped pendulum dynamics on the Graduation Cap tassel
+                        if (tasselNode && gradCapBody) {
+                            const capAccelX = (gradCapBody.vel.x - gradCapBody.prevVel.x) / Math.max(0.0001, subDt);
+                            const capAccelY = (gradCapBody.vel.y - gradCapBody.prevVel.y) / Math.max(0.0001, subDt);
+                            stepPendulumPhysics(tasselPendulum, capAccelX, capAccelY, subDt);
+                        }
+
+                        // Curl-field force + viscous drag + spring containment + elastic collision resolution on micro tokens
+                        for (const p of curlParticles) {
+                            const t = elapsed * 0.55 + p.phase + scrollProgressSmooth * 4.2;
+                            const curlFx = Math.cos(t * 0.9 + p.pos.y * 1.2) * 1.65;
+                            const curlFy = Math.sin(t * 0.75 + p.pos.x * 1.1) * 1.45;
+                            const curlFz = Math.cos(t * 0.65) * 1.1;
+
+                            const dxp = p.pos.x - ptrWorldX;
+                            const dyp = p.pos.y - ptrWorldY;
+                            const pdSq = dxp * dxp + dyp * dyp + 0.4;
+                            const pWake = Math.exp(-pdSq * 0.45) * 3.8;
+
+                            const scrollArcX = Math.sin(scrollProgressSmooth * Math.PI + p.phase) * 0.35;
+                            const scrollArcY = (scrollProgressSmooth - 0.5) * 0.65;
+                            const fx = -4.2 * (p.pos.x - (p.basePos.x + scrollArcX)) - 1.9 * p.vel.x + curlFx + (dxp * 0.7 + pointerVel.x * 0.4) * pWake;
+                            const fy = -4.2 * (p.pos.y - (p.basePos.y + scrollArcY)) - 1.9 * p.vel.y + curlFy + (dyp * 0.7 + pointerVel.y * 0.4) * pWake - scrollImpulseY * 0.4;
+                            const fz = -4.2 * (p.pos.z - p.basePos.z) - 1.9 * p.vel.z + curlFz;
+
+                            p.vel.x += (fx / p.mass) * subDt;
+                            p.vel.y += (fy / p.mass) * subDt;
+                            p.vel.z += (fz / p.mass) * subDt;
+
+                            p.pos.x += p.vel.x * subDt;
+                            p.pos.y += p.vel.y * subDt;
+                            p.pos.z += p.vel.z * subDt;
+                        }
+                        resolveParticleCollisions(curlParticles, 0.78);
+                    }
+                    scrollImpulseY *= Math.exp(-dt * 7.5);
+
+                    // Apply scroll choreography + physics offsets + aerodynamic velocity-coupled tilts
+                    const sCurve = Math.sin(scrollProgressSmooth * Math.PI);
+                    for (const b of physicsBodies) {
+                        b.aeroPitch = Math.max(-0.32, Math.min(0.32, -b.vel.y * b.aeroTilt));
+                        b.aeroRoll = Math.max(-0.32, Math.min(0.32, b.vel.x * b.aeroTilt));
+                        const sp = b.scrollPos || [0, 0, 0];
+                        const sr = b.scrollRot || [0, 0, 0];
+                        b.scrollShiftPos.set(sp[0] * sCurve, sp[1] * scrollProgressSmooth, sp[2] * sCurve);
+                        b.scrollShiftRot.set(sr[0] * scrollProgressSmooth, sr[1] * scrollProgressSmooth, sr[2] * scrollProgressSmooth);
+
+                        b.obj.position.copy(b.animBasePos).add(b.offset).add(b.scrollShiftPos);
+                        b.obj.rotation.x = b.animBaseRot.x + b.aeroPitch + b.scrollShiftRot.x;
+                        b.obj.rotation.y = b.animBaseRot.y + b.scrollShiftRot.y;
+                        b.obj.rotation.z = b.animBaseRot.z + b.aeroRoll + b.scrollShiftRot.z;
+                    }
+                    // Scroll-scrubbed extra page & oil curling modulation on Blender morph targets
+                    const scrollCurlBoost = 0.24 * Math.sin(scrollProgressSmooth * Math.PI * 2.5);
+                    for (const meshObj of morphCurlMeshes) {
+                        const inf = meshObj.morphTargetInfluences;
+                        if (inf.length > 0) {
+                            inf[0] = Math.max(0, Math.min(1, inf[0] + Math.abs(scrollCurlBoost) * 0.55));
+                        }
+                        if (inf.length > 1) {
+                            inf[1] = Math.max(0, Math.min(1, inf[1] + Math.max(0, scrollCurlBoost) * 0.7));
+                        }
+                    }
+                    if (tasselNode) {
+                        tasselNode.rotation.z += tasselPendulum.angle;
+                        tasselNode.rotation.x += tasselPendulum.roll;
+                    }
                     for (const p of curlParticles) {
-                        const t = elapsed * p.speed + p.phase;
-                        const cx = Math.sin(t * 0.9 + p.basePos.y) * 0.32;
-                        const cy = Math.cos(t * 0.7 + p.basePos.x) * 0.28;
-                        const cz = Math.sin(t * 0.6) * 0.25;
-                        p.mesh.position.set(
-                            p.basePos.x + cx + pointerCurrent.x * 0.22,
-                            p.basePos.y + cy + scrollNorm * 0.4,
-                            p.basePos.z + cz
-                        );
-                        p.mesh.rotation.x = t * 0.8;
-                        p.mesh.rotation.y = t * 1.1;
+                        p.mesh.position.set(p.pos.x, p.pos.y, p.pos.z);
+                        p.mesh.rotation.x += (p.spin.x + Math.abs(p.vel.y) * 1.4) * dt;
+                        p.mesh.rotation.y += (p.spin.y + Math.abs(p.vel.x) * 1.4) * dt;
                     }
 
                     // Theme lighting smoothly transitions via oil mix
@@ -16594,6 +17536,183 @@
                 animate();
             } catch (err) {
                 console.warn('3D background skipped:', err);
+            }
+        })();
+
+        // ======================================================================
+        // 3D BOTTOM-TO-UP ONE-BY-ONE STAGGERED CONTENT REVEAL ENGINE
+        // ======================================================================
+        (function init3DScrollReveal() {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (!('IntersectionObserver' in window)) return;
+
+            const REVEAL_SELECTORS = [
+                '.hero',
+                '.stats-grid > .stat-card',
+                '.section-title',
+                '#recentCoursesGrid > *',
+                '#trimesterList > *',
+                '#semesterList > *',
+                '#recentlyAddedList > *',
+                '.seo-knowledge-section > div',
+                '.seo-knowledge-section details',
+                '.courses-header-wrapper',
+                '#facultyQuestionsGrid > *',
+                '#allCoursesGrid > *',
+                '#trimesterGrid > *',
+                '#courseHeaderInfo',
+                '#courseResourcesContainer > *',
+                '#favoritesGrid > *',
+                '#page-upload .card'
+            ].join(', ');
+
+            const pendingSet = new Set();
+            const observedHorizRows = new Set();
+            let observer = null;
+
+            function revealElementWithDelay(el, delayMs) {
+                if (!el || el.dataset.qbRevealed === '1') return;
+                el.dataset.qbRevealed = '1';
+                if (observer) observer.unobserve(el);
+                pendingSet.delete(el);
+
+                el.style.setProperty('--qb-reveal-delay', `${delayMs}ms`);
+                el.classList.add('qb-reveal-visible');
+                el.classList.remove('qb-reveal-pending');
+
+                const cleanup = () => {
+                    el.classList.remove('qb-reveal-item', 'qb-reveal-visible', 'qb-reveal-pending');
+                    el.style.removeProperty('--qb-reveal-delay');
+                };
+                const timer = setTimeout(cleanup, 860 + delayMs);
+                el.addEventListener('transitionend', (ev) => {
+                    if (ev.target === el && ev.propertyName === 'transform') {
+                        clearTimeout(timer);
+                        cleanup();
+                    }
+                }, { once: true });
+            }
+
+            function revealHorizontalRow(row) {
+                if (!row) return;
+                if (observer) observer.unobserve(row);
+                observedHorizRows.delete(row);
+                const rowCards = Array.from(row.children).filter(c => c.dataset.qbRevealed !== '1');
+                rowCards.forEach((card, rIdx) => {
+                    revealElementWithDelay(card, Math.min(rIdx, 10) * 50);
+                });
+            }
+
+            observer = new IntersectionObserver((entries) => {
+                const entering = entries
+                    .filter(e => e.isIntersecting)
+                    .map(e => e.target);
+                if (entering.length === 0) return;
+
+                // Sort top-to-bottom, left-to-right so cards pop in sequentially one by one
+                entering.sort((a, b) => {
+                    const ra = a.getBoundingClientRect();
+                    const rb = b.getBoundingClientRect();
+                    if (Math.abs(ra.top - rb.top) > 18) return ra.top - rb.top;
+                    return ra.left - rb.left;
+                });
+
+                let stepIdx = 0;
+                for (const el of entering) {
+                    if (el.classList.contains('horizontal-scroll')) {
+                        revealHorizontalRow(el);
+                        stepIdx += 3;
+                        continue;
+                    }
+                    if (el.dataset.qbRevealed !== '1') {
+                        revealElementWithDelay(el, Math.min(stepIdx, 10) * 65);
+                        stepIdx++;
+                    }
+                }
+            }, {
+                threshold: 0.04,
+                rootMargin: '0px 0px -12px 0px'
+            });
+
+            function scanActivePageReveals(resetUnrevealed = false) {
+                const activePage = document.querySelector('.page.active');
+                if (!activePage) return;
+
+                if (resetUnrevealed) {
+                    observedHorizRows.clear();
+                }
+
+                const candidates = Array.from(activePage.querySelectorAll(REVEAL_SELECTORS));
+                const viewH = window.innerHeight || 900;
+                const visibleNow = [];
+                const visibleHorizRows = new Set();
+
+                for (const el of candidates) {
+                    if (resetUnrevealed) {
+                        delete el.dataset.qbRevealed;
+                        el.classList.remove('qb-reveal-pending', 'qb-reveal-visible', 'qb-reveal-item');
+                        el.style.removeProperty('--qb-reveal-delay');
+                    }
+                    if (el.dataset.qbRevealed === '1' || pendingSet.has(el)) continue;
+
+                    const horizRow = el.closest('.horizontal-scroll');
+                    const rect = horizRow ? horizRow.getBoundingClientRect() : el.getBoundingClientRect();
+                    if (rect.width === 0 && rect.height === 0) continue;
+
+                    el.classList.add('qb-reveal-item', 'qb-reveal-pending');
+                    pendingSet.add(el);
+
+                    if (horizRow) {
+                        if (rect.top < viewH * 0.96 && rect.bottom > 0) {
+                            visibleHorizRows.add(horizRow);
+                        } else if (!observedHorizRows.has(horizRow)) {
+                            observedHorizRows.add(horizRow);
+                            observer.observe(horizRow);
+                        }
+                    } else if (rect.top < viewH * 0.94 && rect.bottom > 0) {
+                        visibleNow.push(el);
+                    } else {
+                        observer.observe(el);
+                    }
+                }
+
+                if (visibleNow.length > 0 || visibleHorizRows.size > 0) {
+                    visibleNow.sort((a, b) => {
+                        const ra = a.getBoundingClientRect();
+                        const rb = b.getBoundingClientRect();
+                        if (Math.abs(ra.top - rb.top) > 18) return ra.top - rb.top;
+                        return ra.left - rb.left;
+                    });
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            visibleNow.forEach((el, idx) => {
+                                revealElementWithDelay(el, Math.min(idx, 10) * 60);
+                            });
+                            visibleHorizRows.forEach(row => revealHorizontalRow(row));
+                        });
+                    });
+                }
+            }
+
+            window.refresh3DContentReveals = scanActivePageReveals;
+
+            const mainContent = document.querySelector('.main-content');
+            let mutRaf = null;
+            if (mainContent) {
+                const mo = new MutationObserver(() => {
+                    if (mutRaf !== null) return;
+                    mutRaf = requestAnimationFrame(() => {
+                        mutRaf = null;
+                        scanActivePageReveals(false);
+                    });
+                });
+                mo.observe(mainContent, { childList: true, subtree: true });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => scanActivePageReveals(false));
+            } else {
+                scanActivePageReveals(false);
             }
         })();
     </script>

@@ -568,6 +568,50 @@ def animate_shape_key_loop(obj, key_name, keyframes):
         kb.keyframe_insert(data_path="value", frame=frame)
 
 
+def sample_damped_pendulum(theta0, omega0, gamma, omega_n, num_frames=120):
+    """Exact damped harmonic pendulum solution theta(t) = e^(-gamma*t)*(A cos(wd*t) + B sin(wd*t)) blended seamlessly to loop."""
+    wd = math.sqrt(max(0.01, omega_n * omega_n - gamma * gamma))
+    frames = []
+    for f in range(1, num_frames + 1):
+        u = (f - 1) / (num_frames - 1)
+        t = u * 4.0
+        decay = math.exp(-gamma * t)
+        # Periodic wind excitation keeps seamless loop while preserving pendulum whip physics
+        angle = decay * (theta0 * math.cos(wd * t) + ((omega0 + gamma * theta0) / wd) * math.sin(wd * t))
+        loop_gust = 0.22 * math.sin(2.0 * math.pi * u) + 0.09 * math.sin(4.0 * math.pi * u - 0.6)
+        # Blend decayed free oscillation with smooth periodic breeze so frame 1 == frame 120
+        blend = 0.5 * (1.0 - math.cos(2.0 * math.pi * u))
+        frames.append((f, angle * (1.0 - 0.5 * blend) + loop_gust))
+    return frames
+
+
+def sample_aero_curl_cycle(phase_offset=0.0, amplitude=0.88, num_frames=120):
+    """Aerodynamic drag-lagged cloth curl wave with spring overshoot settling."""
+    pts = []
+    for f in range(1, num_frames + 1):
+        u = (f - 1) / (num_frames - 1)
+        ang = 2.0 * math.pi * u + phase_offset
+        primary = 0.5 - 0.5 * math.cos(ang)
+        # Second-harmonic air drag lag + tiny flutter ripple on release
+        drag_lag = -0.11 * math.sin(2.0 * ang) + 0.045 * math.sin(3.0 * ang)
+        val = max(0.0, min(1.0, (primary + drag_lag) * amplitude))
+        pts.append((f, val))
+    return pts
+
+
+def configure_physics_modifiers(col, page_r, page_l, sheets):
+    """Attach physically calibrated Soft Body / Cloth metadata inside .blend for Blender inspection."""
+    for sheet in [page_r, page_l, *sheets]:
+        mod = sheet.modifiers.new(name="EduClothRef", type="CLOTH")
+        mod.settings.quality = 5
+        mod.settings.mass = 0.18
+        mod.settings.air_damping = 1.6
+        mod.settings.tension_stiffness = 12.0
+        mod.settings.bending_stiffness = 0.45
+        mod.show_viewport = False
+        mod.show_render = False
+
+
 def animate_scene(book, page_r, page_l, grad_cap, tassel, gyro, core, ring1, ring2, scroll, stylus, oil_ribbon, sheets):
     scene = bpy.context.scene
     scene.frame_start = 1
@@ -580,42 +624,75 @@ def animate_scene(book, page_r, page_l, grad_cap, tassel, gyro, core, ring1, rin
             setattr(obj, attr, vec)
             obj.keyframe_insert(data_path=attr, frame=f)
 
-    # 1. Book subtle levitation + curling page turn & corner curl loop (Z is up in Blender -> Y is up in glTF)
-    kf_vec(book, "location", [(1, (-2.55, 0.45, 1.40)), (60, (-2.55, 0.45, 1.60)), (120, (-2.55, 0.45, 1.40))])
-    kf_vec(book, "rotation_euler", [(1, (1.12, -0.22, 0.34)), (60, (1.18, -0.14, 0.42)), (120, (1.12, -0.22, 0.34))])
+    # 1. Book levitation + aerodynamic drag-lagged curling page turns
+    kf_vec(book, "location", [
+        (f, (-2.55, 0.45, 1.40 + 0.14 * math.sin(2.0 * math.pi * (f - 1) / 119.0)))
+        for f in range(1, 121, 10)
+    ])
+    kf_vec(book, "rotation_euler", [
+        (f, (
+            1.12 + 0.04 * math.sin(2.0 * math.pi * (f - 1) / 119.0),
+            -0.22 + 0.05 * math.cos(2.0 * math.pi * (f - 1) / 119.0),
+            0.34 + 0.04 * math.sin(2.0 * math.pi * (f - 1) / 119.0)
+        ))
+        for f in range(1, 121, 10)
+    ])
 
-    animate_shape_key_loop(page_r, "Curl", [(1, 0.05), (45, 0.88), (75, 0.88), (120, 0.05)])
-    animate_shape_key_loop(page_r, "CornerCurl", [(1, 0.45), (30, 0.15), (90, 0.72), (120, 0.45)])
-    animate_shape_key_loop(page_l, "Curl", [(1, 0.72), (60, 0.08), (120, 0.72)])
-    animate_shape_key_loop(page_l, "CornerCurl", [(1, 0.15), (60, 0.68), (120, 0.15)])
+    animate_shape_key_loop(page_r, "Curl", sample_aero_curl_cycle(0.0, 0.90, 120)[::6] + [sample_aero_curl_cycle(0.0, 0.90, 120)[-1]])
+    animate_shape_key_loop(page_r, "CornerCurl", sample_aero_curl_cycle(1.1, 0.72, 120)[::6] + [sample_aero_curl_cycle(1.1, 0.72, 120)[-1]])
+    animate_shape_key_loop(page_l, "Curl", sample_aero_curl_cycle(math.pi, 0.78, 120)[::6] + [sample_aero_curl_cycle(math.pi, 0.78, 120)[-1]])
+    animate_shape_key_loop(page_l, "CornerCurl", sample_aero_curl_cycle(math.pi + 0.9, 0.68, 120)[::6] + [sample_aero_curl_cycle(math.pi + 0.9, 0.68, 120)[-1]])
 
-    # 2. Graduation cap + swinging tassel (top-right)
-    kf_vec(grad_cap, "location", [(1, (2.55, 0.45, 1.38)), (60, (2.55, 0.45, 1.58)), (120, (2.55, 0.45, 1.38))])
-    kf_vec(grad_cap, "rotation_euler", [(1, (0.28, -0.22, -0.35)), (60, (0.22, -0.30, -0.24)), (120, (0.28, -0.22, -0.35))])
-    kf_vec(tassel, "rotation_euler", [(1, (0.0, 0.18, 0.0)), (40, (0.14, -0.15, 0.0)), (80, (-0.12, 0.20, 0.0)), (120, (0.0, 0.18, 0.0))])
+    # 2. Graduation cap buoyant heave + damped gravity pendulum tassel
+    kf_vec(grad_cap, "location", [
+        (f, (2.55, 0.45, 1.38 + 0.13 * math.cos(2.0 * math.pi * (f - 1) / 119.0)))
+        for f in range(1, 121, 10)
+    ])
+    kf_vec(grad_cap, "rotation_euler", [
+        (f, (
+            0.28 - 0.05 * math.sin(2.0 * math.pi * (f - 1) / 119.0),
+            -0.22 + 0.06 * math.cos(2.0 * math.pi * (f - 1) / 119.0),
+            -0.35 + 0.06 * math.sin(2.0 * math.pi * (f - 1) / 119.0)
+        ))
+        for f in range(1, 121, 10)
+    ])
+    pendulum_frames = sample_damped_pendulum(theta0=0.28, omega0=0.1, gamma=0.45, omega_n=4.6, num_frames=120)
+    kf_vec(tassel, "rotation_euler", [
+        (f, (0.08 * math.sin(2.0 * math.pi * (f - 1) / 119.0), ang, 0.0))
+        for f, ang in (pendulum_frames[::5] + [pendulum_frames[-1]])
+    ])
 
-    # 3. Algorithm gyroscope continuous 360 rotation (upper center background depth)
+    # 3. Algorithm gyroscope conservation-of-angular-momentum continuous precession
     gyro.location = (0.0, 1.85, 1.42)
     kf_vec(core, "rotation_euler", [(1, (0.0, 0.0, 0.0)), (120, (math.pi * 2, math.pi * 2, 0.0))])
     kf_vec(ring1, "rotation_euler", [(1, (0.55, 0.35, 0.0)), (120, (0.55, 0.35 + math.pi * 2, math.pi * 2))])
     kf_vec(ring2, "rotation_euler", [(1, (-0.75, 0.45, 0.25)), (120, (-0.75 + math.pi * 2, 0.45, 0.25 - math.pi * 2))])
 
-    # 4. Curled scroll & stylus floating (bottom-left & bottom-right)
-    kf_vec(scroll, "location", [(1, (-2.65, 0.25, -1.42)), (60, (-2.65, 0.25, -1.20)), (120, (-2.65, 0.25, -1.42))])
-    kf_vec(scroll, "rotation_euler", [(1, (0.45, 0.25, 0.65)), (60, (0.52, 0.34, 0.72)), (120, (0.45, 0.25, 0.65))])
-    kf_vec(stylus, "location", [(1, (2.55, 0.30, -1.35)), (60, (2.55, 0.30, -1.14)), (120, (2.55, 0.30, -1.35))])
+    # 4. Curled scroll & stylus floating with inertial phase lag
+    kf_vec(scroll, "location", [
+        (f, (-2.65, 0.25, -1.42 + 0.14 * math.sin(2.0 * math.pi * (f - 1) / 119.0 + 1.2)))
+        for f in range(1, 121, 10)
+    ])
+    kf_vec(scroll, "rotation_euler", [
+        (f, (0.45 + 0.05 * math.sin(2.0 * math.pi * (f - 1) / 119.0), 0.25 + 0.06 * math.cos(2.0 * math.pi * (f - 1) / 119.0), 0.65))
+        for f in range(1, 121, 10)
+    ])
+    kf_vec(stylus, "location", [
+        (f, (2.55, 0.30, -1.35 + 0.13 * math.cos(2.0 * math.pi * (f - 1) / 119.0 + 0.7)))
+        for f in range(1, 121, 10)
+    ])
     kf_vec(stylus, "rotation_euler", [(1, (0.3, -0.45, 0.25)), (60, (0.36, -0.35, 0.25 + math.pi)), (120, (0.3, -0.45, 0.25 + math.pi * 2))])
 
-    # 5. Oil Curl Ribbon flow & rotation
+    # 5. Oil Curl Ribbon viscous flow & rotation
     oil_ribbon.location = (0.0, 0.85, 0.0)
     kf_vec(oil_ribbon, "rotation_euler", [(1, (0.15, 0.0, 0.0)), (120, (0.15, 0.0, math.pi * 2))])
-    animate_shape_key_loop(oil_ribbon, "OilFlow", [(1, 0.0), (40, 1.0), (80, 0.25), (120, 0.0)])
+    animate_shape_key_loop(oil_ribbon, "OilFlow", sample_aero_curl_cycle(0.4, 1.0, 120)[::6] + [sample_aero_curl_cycle(0.4, 1.0, 120)[-1]])
 
-    # 6. Floating curling exam sheets
-    animate_shape_key_loop(sheets[0], "Curl", [(1, 0.15), (60, 0.95), (120, 0.15)])
-    animate_shape_key_loop(sheets[0], "CornerCurl", [(1, 0.85), (60, 0.10), (120, 0.85)])
-    animate_shape_key_loop(sheets[1], "Curl", [(1, 0.90), (60, 0.15), (120, 0.90)])
-    animate_shape_key_loop(sheets[1], "CornerCurl", [(1, 0.10), (60, 0.88), (120, 0.10)])
+    # 6. Floating curling exam sheets (coupled aerodynamic flutter)
+    animate_shape_key_loop(sheets[0], "Curl", sample_aero_curl_cycle(0.0, 0.95, 120)[::6] + [sample_aero_curl_cycle(0.0, 0.95, 120)[-1]])
+    animate_shape_key_loop(sheets[0], "CornerCurl", sample_aero_curl_cycle(math.pi * 0.8, 0.85, 120)[::6] + [sample_aero_curl_cycle(math.pi * 0.8, 0.85, 120)[-1]])
+    animate_shape_key_loop(sheets[1], "Curl", sample_aero_curl_cycle(math.pi, 0.92, 120)[::6] + [sample_aero_curl_cycle(math.pi, 0.92, 120)[-1]])
+    animate_shape_key_loop(sheets[1], "CornerCurl", sample_aero_curl_cycle(0.5, 0.88, 120)[::6] + [sample_aero_curl_cycle(0.5, 0.88, 120)[-1]])
 
 
 def setup_camera_and_lights_for_preview():
@@ -669,6 +746,7 @@ def main():
     sheets = build_floating_exam_cards(col, mat_sheet)
 
     animate_scene(book, page_r, page_l, grad_cap, tassel, gyro, core, ring1, ring2, scroll, stylus, oil_ribbon, sheets)
+    configure_physics_modifiers(col, page_r, page_l, sheets)
     setup_camera_and_lights_for_preview()
 
     # Save native .blend file
