@@ -484,18 +484,17 @@
         .page {
             display: none;
             opacity: 0;
-            transform: translateY(16px);
-            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .page.active {
             display: block;
-            animation: pageSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 1;
+            animation: pageFadeSmooth 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes pageSlideIn {
-            from { opacity: 0; transform: translateY(20px) scale(0.99); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+        @keyframes pageFadeSmooth {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeIn {
@@ -1240,13 +1239,14 @@
             z-index: 99999;
             overflow: hidden;
             perspective: 1400px;
-            transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-                        visibility 0.52s ease;
+            will-change: opacity, transform;
+            transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                        visibility 0.45s ease;
         }
         .app-loader.hidden {
             opacity: 0;
-            transform: perspective(1400px) translateZ(160px) scale(1.1);
+            transform: translateY(-8px) scale(0.985);
             visibility: hidden;
             pointer-events: none;
         }
@@ -1269,15 +1269,9 @@
             border-radius: 24px;
             background: var(--glass-bg);
             border: 1px solid var(--glass-border);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22), 0 0 40px rgba(243, 112, 33, 0.12);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18), 0 0 36px rgba(243, 112, 33, 0.10);
             backdrop-filter: blur(18px) saturate(160%);
             -webkit-backdrop-filter: blur(18px) saturate(160%);
-            transform-style: preserve-3d;
-            animation: loaderStageFloat 2.6s ease-in-out infinite alternate;
-        }
-        @keyframes loaderStageFloat {
-            from { transform: translateY(0) rotateX(2deg) rotateY(-2deg); }
-            to { transform: translateY(-6px) rotateX(-2deg) rotateY(2deg); }
         }
         .qb-loader-3d-stage {
             position: relative;
@@ -1292,23 +1286,24 @@
         .qb-loader-ring {
             position: absolute;
             border-radius: 50%;
-            border: 2px solid rgba(243, 112, 33, 0.45);
-            box-shadow: 0 0 18px rgba(243, 112, 33, 0.28);
+            border: 2px solid rgba(243, 112, 33, 0.35);
+            box-shadow: 0 0 16px rgba(243, 112, 33, 0.22);
             pointer-events: none;
+            will-change: transform;
         }
         .qb-loader-ring-1 {
             width: 108px;
             height: 108px;
             border-top-color: #f37021;
-            border-right-color: rgba(6, 182, 212, 0.75);
-            animation: qbLoaderOrbitA 2.4s linear infinite;
+            border-right-color: rgba(6, 182, 212, 0.7);
+            animation: qbLoaderOrbitA 3.0s linear infinite;
         }
         .qb-loader-ring-2 {
             width: 86px;
             height: 86px;
             border-bottom-color: #06b6d4;
             border-left-color: #ff9f45;
-            animation: qbLoaderOrbitB 1.9s linear infinite;
+            animation: qbLoaderOrbitB 2.4s linear infinite;
         }
         @keyframes qbLoaderOrbitA {
             from { transform: rotateX(62deg) rotateY(18deg) rotateZ(0deg); }
@@ -1323,12 +1318,13 @@
             width: 50px;
             height: 50px;
             transform-style: preserve-3d;
-            animation: qbLoaderCubeSpin 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            will-change: transform;
+            animation: qbLoaderCubeSpin 4.8s linear infinite;
         }
         @keyframes qbLoaderCubeSpin {
-            0% { transform: rotateX(-20deg) rotateY(0deg); }
-            50% { transform: rotateX(22deg) rotateY(180deg); }
-            100% { transform: rotateX(-20deg) rotateY(360deg); }
+            0% { transform: rotateX(-18deg) rotateY(0deg); }
+            50% { transform: rotateX(18deg) rotateY(180deg); }
+            100% { transform: rotateX(-18deg) rotateY(360deg); }
         }
         .qb-loader-face {
             position: absolute;
@@ -1377,10 +1373,12 @@
         }
         .loader-bar-fill {
             height: 100%;
-            width: 0%;
+            width: 100%;
+            transform: scaleX(0);
+            transform-origin: left center;
+            will-change: transform;
             background: linear-gradient(90deg, #f37021, #ff9f45, #06b6d4);
             border-radius: 999px;
-            transition: width 0.14s ease-out;
         }
         .loader-subtitle {
             color: var(--text-muted);
@@ -4747,48 +4745,29 @@
         }
 
         .page.page-curl-entering {
-            animation: qbPageCurlReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transform-origin: left center;
+            animation: pageFadeSmooth 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        @keyframes qbPageCurlReveal {
-            0% {
-                opacity: 0;
-                transform: perspective(1400px) rotateY(-4deg) rotateX(1.5deg) translateY(18px) scale(0.985);
-            }
-            60% {
-                opacity: 1;
-                transform: perspective(1400px) rotateY(0.8deg) rotateX(-0.3deg) translateY(-2px) scale(1.002);
-            }
-            100% {
-                opacity: 1;
-                transform: none;
-            }
-        }
-
-        /* 3D Bottom-to-Up Staggered Content Reveal Animation */
+        /* Simple & Smooth Bottom-to-Up One-by-One Staggered Reveal Animation */
         .qb-reveal-item {
             will-change: transform, opacity;
-            transform-style: preserve-3d;
-            backface-visibility: hidden;
         }
 
         .qb-reveal-pending {
             opacity: 0 !important;
-            transform: perspective(1200px) translate3d(0, 64px, -95px) rotateX(18deg) scale(0.93) !important;
-            transform-origin: center bottom;
+            transform: translate3d(0, 30px, 0) scale(0.98) !important;
         }
 
         .horizontal-scroll > .qb-reveal-pending {
-            transform: perspective(1000px) translate3d(0, 14px, -45px) rotateX(22deg) scale(0.92) !important;
+            transform: translate3d(0, 14px, 0) scale(0.97) !important;
         }
 
         .qb-reveal-visible {
             opacity: 1 !important;
-            transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1) !important;
+            transform: translate3d(0, 0, 0) scale(1) !important;
             transition:
-                opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
-                transform 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
+                opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
+                transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -6910,7 +6889,6 @@
                 pageEl.classList.add('active');
                 if (isPageSwitch) {
                     pageEl.classList.add('page-curl-entering');
-                    window.triggerOilTransition?.('page');
                 }
             } else {
                 const dashEl = document.getElementById('page-dashboard');
@@ -7509,41 +7487,63 @@
                 updateStatsModalTabCounters();
             }
 
-            // Trimesters
+            // Trimesters (skip DOM replacement if unchanged so entrance animations never replay)
             const trimCont = document.getElementById('trimesterList');
-            trimCont.innerHTML = '';
-            for (let i = 1; i <= 12; i++) {
-                const count = CURRICULUM.filter(c => c.trimester === i).length;
-                trimCont.innerHTML += `
-                    <a href="#trimester/${i}" class="trimester-card">
-                        <h3>Trim ${i}</h3>
-                        <p class="text-muted" style="font-size:0.875rem;">${count} Courses</p>
-                    </a>
-                `;
+            if (trimCont && trimCont.dataset.renderSig !== String(CURRICULUM.length)) {
+                trimCont.dataset.renderSig = String(CURRICULUM.length);
+                let trimHtml = '';
+                for (let i = 1; i <= 12; i++) {
+                    const count = CURRICULUM.filter(c => c.trimester === i).length;
+                    trimHtml += `
+                        <a href="#trimester/${i}" class="trimester-card">
+                            <h3>Trim ${i}</h3>
+                            <p class="text-muted" style="font-size:0.875rem;">${count} Courses</p>
+                        </a>
+                    `;
+                }
+                const elecCount = CURRICULUM.filter(c => c.trimester === 0).length;
+                trimHtml += `<a href="#trimester/0" class="trimester-card"><h3>Electives</h3><p class="text-muted" style="font-size:0.875rem;">${elecCount} Courses</p></a>`;
+                trimCont.innerHTML = trimHtml;
             }
-            const elecCount = CURRICULUM.filter(c => c.trimester === 0).length;
-            trimCont.innerHTML += `<a href="#trimester/0" class="trimester-card"><h3>Electives</h3><p class="text-muted" style="font-size:0.875rem;">${elecCount} Courses</p></a>`;
 
             // Semesters
             const semCont = document.getElementById('semesterList');
-            semCont.innerHTML = SEMESTERS.map(s => `<a href="#courses?sem=${s.code}" class="semester-pill">${s.label}</a>`).join('');
+            const semSig = SEMESTERS.map(s => s.code).join(',');
+            if (semCont && semCont.dataset.renderSig !== semSig) {
+                semCont.dataset.renderSig = semSig;
+                semCont.innerHTML = SEMESTERS.map(s => `<a href="#courses?sem=${s.code}" class="semester-pill">${s.label}</a>`).join('');
+            }
 
-            // Recent Courses
+            // Recent Courses (Continue Studying)
             const recent = getRecentCourses();
+            const recentSection = document.getElementById('recentCoursesSection');
+            const grid = document.getElementById('recentCoursesGrid');
             if (recent.length > 0) {
-                document.getElementById('recentCoursesSection').style.display = 'block';
-                const grid = document.getElementById('recentCoursesGrid');
-                grid.innerHTML = recent.map(code => {
-                    const c = CURRICULUM.find(x => x.code.replace(/\s+/g,'').toLowerCase() === code.toLowerCase());
-                    return c ? createCourseCard(c) : '';
-                }).join('');
+                if (recentSection) recentSection.style.display = 'block';
+                const recentSig = `${recent.join(',')}|${approvedPapers.length}`;
+                if (grid && grid.dataset.renderSig !== recentSig) {
+                    grid.dataset.renderSig = recentSig;
+                    grid.innerHTML = recent.map(code => {
+                        const c = CURRICULUM.find(x => x.code.replace(/\s+/g,'').toLowerCase() === code.toLowerCase());
+                        return c ? createCourseCard(c) : '';
+                    }).join('');
+                }
             } else {
-                document.getElementById('recentCoursesSection').style.display = 'none';
+                if (recentSection) recentSection.style.display = 'none';
+                if (grid && grid.dataset.renderSig !== '') {
+                    grid.dataset.renderSig = '';
+                    grid.innerHTML = '';
+                }
             }
 
             // Recently Added
             const recentList = document.getElementById('recentlyAddedList');
-            recentList.innerHTML = approvedPapers.slice(0, 8).map(p => createResourceCard(p)).join('');
+            const topPapers = approvedPapers.slice(0, 8);
+            const papersSig = topPapers.map(p => p.id).join(',');
+            if (recentList && recentList.dataset.renderSig !== papersSig) {
+                recentList.dataset.renderSig = papersSig;
+                recentList.innerHTML = topPapers.map(p => createResourceCard(p)).join('');
+            }
         }
 
         // ==========================================
@@ -16685,9 +16685,9 @@
             const tickProgress = (now) => {
                 if (startTs === null) startTs = now;
                 const p = Math.max(0, Math.min(1, (now - startTs) / loaderDuration));
-                const eased = 1 - Math.pow(1 - p, 2.2);
+                const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
                 const pct = Math.round(eased * 100);
-                if (barFill) barFill.style.width = `${pct}%`;
+                if (barFill) barFill.style.transform = `scaleX(${eased.toFixed(4)})`;
                 if (pctText) pctText.textContent = `${pct}%`;
 
                 if (p < 1) {
@@ -17844,7 +17844,7 @@
                     el.classList.remove('qb-reveal-item', 'qb-reveal-visible', 'qb-reveal-pending');
                     el.style.removeProperty('--qb-reveal-delay');
                 };
-                const timer = setTimeout(cleanup, 940 + delayMs);
+                const timer = setTimeout(cleanup, 720 + delayMs);
                 el.addEventListener('transitionend', (ev) => {
                     if (ev.target === el && ev.propertyName === 'transform') {
                         clearTimeout(timer);
@@ -17855,12 +17855,13 @@
 
             function revealHorizontalRow(row) {
                 if (!row) return;
+                row.dataset.qbSectionSettled = '1';
                 if (observer) observer.unobserve(row);
                 observedHorizRows.delete(row);
                 queuedInitialRows.delete(row);
                 const rowCards = Array.from(row.children).filter(c => c.dataset.qbRevealed !== '1');
                 rowCards.forEach((card, rIdx) => {
-                    revealElementWithDelay(card, Math.min(rIdx, 12) * 65);
+                    revealElementWithDelay(card, Math.min(rIdx, 12) * 50);
                 });
             }
 
@@ -17882,11 +17883,13 @@
                 for (const el of entering) {
                     if (el.classList.contains('horizontal-scroll')) {
                         revealHorizontalRow(el);
-                        stepIdx += 3;
+                        stepIdx += 2;
                         continue;
                     }
                     if (el.dataset.qbRevealed !== '1') {
-                        revealElementWithDelay(el, Math.min(stepIdx, 12) * 80);
+                        const isCourseGrid = el.parentElement && el.parentElement.id === 'allCoursesGrid';
+                        const stepDelay = isCourseGrid ? stepIdx * 45 : Math.min(stepIdx, 12) * 58;
+                        revealElementWithDelay(el, Math.min(stepDelay, 680));
                         stepIdx++;
                     }
                 }
@@ -17911,6 +17914,9 @@
 
                 if (resetPage) {
                     observedHorizRows.clear();
+                    activePage.querySelectorAll('[data-qb-section-settled="1"]').forEach(sec => {
+                        delete sec.dataset.qbSectionSettled;
+                    });
                     Array.from(pendingSet).forEach(el => {
                         if (activePage.contains(el)) {
                             if (observer) observer.unobserve(el);
@@ -17932,6 +17938,13 @@
                         el.style.removeProperty('--qb-reveal-delay');
                     }
                     if (el.dataset.qbRevealed === '1' || pendingSet.has(el)) continue;
+
+                    // Prevent background Firestore refreshes from re-hiding/re-animating already settled Dashboard grids
+                    const recentSec = el.closest('#recentCoursesGrid, #trimesterList, #semesterList, #recentlyAddedList');
+                    if (!resetPage && recentSec && recentSec.dataset.qbSectionSettled === '1') {
+                        el.dataset.qbRevealed = '1';
+                        continue;
+                    }
 
                     const horizRow = el.closest('.horizontal-scroll');
                     const rect = horizRow ? horizRow.getBoundingClientRect() : el.getBoundingClientRect();
@@ -17977,7 +17990,11 @@
                     requestAnimationFrame(() => {
                         requestAnimationFrame(() => {
                             visibleNow.forEach((el, idx) => {
-                                revealElementWithDelay(el, Math.min(idx, 12) * 80);
+                                const recentSec = el.closest('#recentCoursesGrid, #recentlyAddedList');
+                                if (recentSec) recentSec.dataset.qbSectionSettled = '1';
+                                const isCourseCard = el.parentElement && el.parentElement.id === 'allCoursesGrid';
+                                const stepDelay = isCourseCard ? idx * 50 : Math.min(idx, 12) * 58;
+                                revealElementWithDelay(el, Math.min(stepDelay, 720));
                             });
                             visibleHorizRows.forEach(row => revealHorizontalRow(row));
                         });
@@ -17998,7 +18015,9 @@
                 const initialRows = Array.from(queuedInitialRows).filter(row => activePage.contains(row));
                 requestAnimationFrame(() => {
                     initialList.forEach((el, idx) => {
-                        revealElementWithDelay(el, Math.min(idx, 12) * 85);
+                        const recentSec = el.closest('#recentCoursesGrid, #recentlyAddedList');
+                        if (recentSec) recentSec.dataset.qbSectionSettled = '1';
+                        revealElementWithDelay(el, Math.min(idx, 12) * 60);
                     });
                     initialRows.forEach((row) => revealHorizontalRow(row));
                     scanActivePageReveals(false);
