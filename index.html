@@ -489,12 +489,6 @@
         .page.active {
             display: block;
             opacity: 1;
-            animation: pageFadeSmooth 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
-        @keyframes pageFadeSmooth {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeIn {
@@ -4745,7 +4739,7 @@
         }
 
         .page.page-curl-entering {
-            animation: pageFadeSmooth 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 1;
         }
 
         /* Simple & Smooth Bottom-to-Up One-by-One Staggered Reveal Animation */
@@ -5830,7 +5824,7 @@
     <!-- App Footer (Global Across All Pages) -->
     <footer class="app-footer" style="margin-top: 1.5rem; padding: 0.75rem 1rem 4rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; width: 100%; position: relative; z-index: 10;">
         <div style="font-weight: 600; color: var(--text); margin-bottom: 0.15rem;">©copyright© 2026 Hameme21</div>
-        <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 0.45rem;">version 3.1.2</div>
+        <div style="font-size: 0.75rem; opacity: 0.8; margin-bottom: 0.45rem;">version 3.3.1</div>
         <div style="display: flex; gap: 0.5rem; justify-content: center; align-items: center; flex-wrap: wrap;">
             <button type="button" class="footer-ack-btn" id="footerAckBtn" onclick="openAcknowledgementModal()" aria-label="Special Acknowledgement">
                 <i class="fas fa-heart" style="color: #f43f5e;"></i> Acknowledgement
@@ -8483,8 +8477,34 @@
                     const matchTrim = trim === 'all' || c.trimester.toString() === trim;
                     return matchSearch && matchTrim;
                 });
-                
-                grid.innerHTML = filtered.map(c => createCourseCard(c)).join('');
+
+                const coursesSig = `${term}|${trim}|${filtered.map(c => c.code).join(',')}`;
+                if (grid.dataset.coursesSig === coursesSig && grid.children.length === filtered.length) {
+                    // Refresh paper counts cleanly in-place without recreating cards (prevents double animation on Firestore updates)
+                    Array.from(grid.children).forEach((cardEl, idx) => {
+                        const c = filtered[idx];
+                        if (!c) return;
+                        const stats = getCourseStats(c.code);
+                        const statsEl = cardEl.querySelector('.course-stats');
+                        if (statsEl) {
+                            statsEl.innerHTML = `
+                                <span class="text-muted" style="font-size:0.75rem; display:flex; align-items:center; gap:0.25rem;" title="Questions">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg> ${stats.questions}
+                                </span>
+                                <span class="text-muted" style="font-size:0.75rem; display:flex; align-items:center; gap:0.25rem;" title="Solutions">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg> ${stats.solutions}
+                                </span>
+                                <span class="text-muted" style="font-size:0.75rem; display:flex; align-items:center; gap:0.25rem;" title="Notes">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> ${stats.notes}
+                                </span>
+                            `;
+                        }
+                    });
+                } else {
+                    delete grid.dataset.qbSectionSettled;
+                    grid.dataset.coursesSig = coursesSig;
+                    grid.innerHTML = filtered.map(c => createCourseCard(c)).join('');
+                }
             }
         }
 
@@ -17869,6 +17889,11 @@
                 });
             }
 
+            function computeElementStaggerDelay(el, idx) {
+                const isCourseGrid = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
+                return isCourseGrid ? Math.min(idx, 18) * 75 : Math.min(idx, 12) * 58;
+            }
+
             observer = new IntersectionObserver((entries) => {
                 if (!window.__qbLoaderDismissed) return;
                 const entering = entries
@@ -17891,9 +17916,7 @@
                         continue;
                     }
                     if (el.dataset.qbRevealed !== '1') {
-                        const isCourseGrid = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
-                        const stepDelay = isCourseGrid ? Math.min(stepIdx, 18) * 75 : Math.min(stepIdx, 12) * 58;
-                        revealElementWithDelay(el, stepDelay);
+                        revealElementWithDelay(el, computeElementStaggerDelay(el, stepIdx));
                         stepIdx++;
                     }
                 }
@@ -17908,7 +17931,7 @@
 
                 if (resetPage) {
                     const nowTs = performance.now();
-                    if (lastResetPageId === activePage.id && (nowTs - lastResetAt) < 90) {
+                    if (lastResetPageId === activePage.id && (nowTs - lastResetAt) < 120) {
                         resetPage = false;
                     } else {
                         lastResetPageId = activePage.id;
@@ -17943,9 +17966,9 @@
                     }
                     if (el.dataset.qbRevealed === '1' || pendingSet.has(el)) continue;
 
-                    // Prevent background Firestore refreshes from re-hiding/re-animating already settled Dashboard grids
-                    const recentSec = el.closest('#recentCoursesGrid, #trimesterList, #semesterList, #recentlyAddedList');
-                    if (!resetPage && recentSec && recentSec.dataset.qbSectionSettled === '1') {
+                    // Prevent background Firestore refreshes from re-animating already settled grids
+                    const settledSec = el.closest('#recentCoursesGrid, #trimesterList, #semesterList, #recentlyAddedList, #allCoursesGrid, #trimesterGrid');
+                    if (!resetPage && settledSec && settledSec.dataset.qbSectionSettled === '1') {
                         el.dataset.qbRevealed = '1';
                         continue;
                     }
@@ -17958,7 +17981,6 @@
                     pendingSet.add(el);
 
                     if (!window.__qbLoaderDismissed) {
-                        // Hold reveals neatly until the 3D loading screen fades out
                         if (horizRow) {
                             if (rect.top < viewH * 0.96 && rect.bottom > 0) queuedInitialRows.add(horizRow);
                             else if (!observedHorizRows.has(horizRow)) { observedHorizRows.add(horizRow); observer.observe(horizRow); }
@@ -17991,17 +18013,15 @@
                         if (Math.abs(ra.top - rb.top) > 18) return ra.top - rb.top;
                         return ra.left - rb.left;
                     });
+                    // Commit pending start positions cleanly so nav-tab clicks always pan bottom-to-top reliably
+                    void activePage.offsetHeight;
                     requestAnimationFrame(() => {
-                        requestAnimationFrame(() => {
-                            visibleNow.forEach((el, idx) => {
-                                const recentSec = el.closest('#recentCoursesGrid, #recentlyAddedList');
-                                if (recentSec) recentSec.dataset.qbSectionSettled = '1';
-                                const isCourseCard = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
-                                const stepDelay = isCourseCard ? Math.min(idx, 18) * 75 : Math.min(idx, 12) * 58;
-                                revealElementWithDelay(el, stepDelay);
-                            });
-                            visibleHorizRows.forEach(row => revealHorizontalRow(row));
+                        visibleNow.forEach((el, idx) => {
+                            const settledSec = el.closest('#recentCoursesGrid, #recentlyAddedList, #allCoursesGrid, #trimesterGrid');
+                            if (settledSec) settledSec.dataset.qbSectionSettled = '1';
+                            revealElementWithDelay(el, computeElementStaggerDelay(el, idx));
                         });
+                        visibleHorizRows.forEach(row => revealHorizontalRow(row));
                     });
                 }
             }
@@ -18017,11 +18037,12 @@
                     return ra.left - rb.left;
                 });
                 const initialRows = Array.from(queuedInitialRows).filter(row => activePage.contains(row));
+                void activePage.offsetHeight;
                 requestAnimationFrame(() => {
                     initialList.forEach((el, idx) => {
-                        const recentSec = el.closest('#recentCoursesGrid, #recentlyAddedList');
-                        if (recentSec) recentSec.dataset.qbSectionSettled = '1';
-                        revealElementWithDelay(el, Math.min(idx, 12) * 60);
+                        const settledSec = el.closest('#recentCoursesGrid, #recentlyAddedList, #allCoursesGrid, #trimesterGrid');
+                        if (settledSec) settledSec.dataset.qbSectionSettled = '1';
+                        revealElementWithDelay(el, computeElementStaggerDelay(el, idx));
                     });
                     initialRows.forEach((row) => revealHorizontalRow(row));
                     scanActivePageReveals(false);
