@@ -4776,7 +4776,8 @@
         }
 
         .course-grid > .qb-reveal-pending {
-            transform: translate3d(0, 88px, 0) scale(0.96) !important;
+            opacity: 0 !important;
+            transform: translate3d(0, 135px, 0) scale(0.96) !important;
         }
 
         .horizontal-scroll > .qb-reveal-pending {
@@ -4784,11 +4785,31 @@
         }
 
         .qb-reveal-visible {
-            opacity: 1 !important;
-            transform: translate3d(0, 0, 0) scale(1) !important;
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
             transition:
                 opacity 0.52s cubic-bezier(0.19, 1, 0.22, 1) var(--qb-reveal-delay, 0ms),
-                transform 0.62s cubic-bezier(0.19, 1, 0.22, 1) var(--qb-reveal-delay, 0ms) !important;
+                transform 0.62s cubic-bezier(0.19, 1, 0.22, 1) var(--qb-reveal-delay, 0ms);
+        }
+
+        @keyframes qbCoursePanUp {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, 135px, 0) scale(0.96);
+            }
+            28% {
+                opacity: 1;
+                transform: translate3d(0, 68px, 0) scale(0.985);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        .course-grid > .qb-reveal-visible {
+            transition: none;
+            animation: qbCoursePanUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) both;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -4800,9 +4821,13 @@
                 animation: none !important;
             }
             .qb-reveal-pending,
-            .qb-reveal-visible {
+            .qb-reveal-visible,
+            .course-grid > .qb-reveal-visible {
                 opacity: 1 !important;
                 transform: none !important;
+                transition: none !important;
+                animation: none !important;
+            }
                 transition: none !important;
             }
             .stat-card::after,
@@ -17891,7 +17916,13 @@
                     el.classList.remove('qb-reveal-item', 'qb-reveal-visible', 'qb-reveal-pending');
                     el.style.removeProperty('--qb-reveal-delay');
                 };
-                const timer = setTimeout(cleanup, 720 + delayMs);
+                const timer = setTimeout(cleanup, 760 + delayMs);
+                el.addEventListener('animationend', (ev) => {
+                    if (ev.target === el && ev.animationName === 'qbCoursePanUp') {
+                        clearTimeout(timer);
+                        cleanup();
+                    }
+                }, { once: true });
                 el.addEventListener('transitionend', (ev) => {
                     if (ev.target === el && ev.propertyName === 'transform') {
                         clearTimeout(timer);
@@ -17914,7 +17945,7 @@
 
             function computeElementStaggerDelay(el, idx) {
                 const isCourseGrid = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
-                return isCourseGrid ? Math.min(idx, 18) * 75 : Math.min(idx, 12) * 58;
+                return isCourseGrid ? Math.min(idx, 18) * 85 : Math.min(idx, 12) * 58;
             }
 
             observer = new IntersectionObserver((entries) => {
@@ -18102,8 +18133,7 @@
                             if (item.horizRow) {
                                 if (!seenRows.has(item.horizRow)) { seenRows.add(item.horizRow); revealHorizontalRow(item.horizRow); sIdx += 2; }
                             } else if (item.el.dataset.qbRevealed !== '1') {
-                                const isCourseGrid = item.el.parentElement && (item.el.parentElement.id === 'allCoursesGrid' || item.el.parentElement.id === 'trimesterGrid');
-                                revealElementWithDelay(item.el, isCourseGrid ? Math.min(sIdx, 18) * 75 : Math.min(sIdx, 12) * 58);
+                                revealElementWithDelay(item.el, computeElementStaggerDelay(item.el, sIdx));
                                 sIdx++;
                             }
                         }
