@@ -4755,7 +4755,11 @@
 
         .qb-reveal-pending {
             opacity: 0 !important;
-            transform: translate3d(0, 30px, 0) scale(0.98) !important;
+            transform: translate3d(0, 32px, 0) scale(0.98) !important;
+        }
+
+        .course-grid > .qb-reveal-pending {
+            transform: translate3d(0, 88px, 0) scale(0.96) !important;
         }
 
         .horizontal-scroll > .qb-reveal-pending {
@@ -4766,8 +4770,8 @@
             opacity: 1 !important;
             transform: translate3d(0, 0, 0) scale(1) !important;
             transition:
-                opacity 0.50s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms),
-                transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--qb-reveal-delay, 0ms) !important;
+                opacity 0.52s cubic-bezier(0.19, 1, 0.22, 1) var(--qb-reveal-delay, 0ms),
+                transform 0.62s cubic-bezier(0.19, 1, 0.22, 1) var(--qb-reveal-delay, 0ms) !important;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -17887,9 +17891,9 @@
                         continue;
                     }
                     if (el.dataset.qbRevealed !== '1') {
-                        const isCourseGrid = el.parentElement && el.parentElement.id === 'allCoursesGrid';
-                        const stepDelay = isCourseGrid ? stepIdx * 45 : Math.min(stepIdx, 12) * 58;
-                        revealElementWithDelay(el, Math.min(stepDelay, 680));
+                        const isCourseGrid = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
+                        const stepDelay = isCourseGrid ? Math.min(stepIdx, 18) * 75 : Math.min(stepIdx, 12) * 58;
+                        revealElementWithDelay(el, stepDelay);
                         stepIdx++;
                     }
                 }
@@ -17992,9 +17996,9 @@
                             visibleNow.forEach((el, idx) => {
                                 const recentSec = el.closest('#recentCoursesGrid, #recentlyAddedList');
                                 if (recentSec) recentSec.dataset.qbSectionSettled = '1';
-                                const isCourseCard = el.parentElement && el.parentElement.id === 'allCoursesGrid';
-                                const stepDelay = isCourseCard ? idx * 50 : Math.min(idx, 12) * 58;
-                                revealElementWithDelay(el, Math.min(stepDelay, 720));
+                                const isCourseCard = el.parentElement && (el.parentElement.id === 'allCoursesGrid' || el.parentElement.id === 'trimesterGrid');
+                                const stepDelay = isCourseCard ? Math.min(idx, 18) * 75 : Math.min(idx, 12) * 58;
+                                revealElementWithDelay(el, stepDelay);
                             });
                             visibleHorizRows.forEach(row => revealHorizontalRow(row));
                         });
@@ -18025,6 +18029,43 @@
             };
 
             window.refresh3DContentReveals = scanActivePageReveals;
+
+            // Ensure rapid jump-scroll / End-key navigation never leaves scrolled-past items hidden
+            let revealScrollRaf = null;
+            window.addEventListener('scroll', () => {
+                if (!window.__qbLoaderDismissed || pendingSet.size === 0 || revealScrollRaf !== null) return;
+                revealScrollRaf = requestAnimationFrame(() => {
+                    revealScrollRaf = null;
+                    const viewH = window.innerHeight || 900;
+                    const inViewBatch = [];
+                    for (const el of Array.from(pendingSet)) {
+                        if (el.dataset.qbRevealed === '1') { pendingSet.delete(el); continue; }
+                        const horizRow = el.closest('.horizontal-scroll');
+                        const rect = horizRow ? horizRow.getBoundingClientRect() : el.getBoundingClientRect();
+                        if (rect.width === 0 && rect.height === 0) continue;
+                        if (rect.bottom <= 0) {
+                            if (horizRow) revealHorizontalRow(horizRow);
+                            else revealElementWithDelay(el, 0);
+                        } else if (rect.top < viewH * 0.96) {
+                            inViewBatch.push({ el, horizRow, rect });
+                        }
+                    }
+                    if (inViewBatch.length > 0) {
+                        inViewBatch.sort((a, b) => Math.abs(a.rect.top - b.rect.top) > 18 ? a.rect.top - b.rect.top : a.rect.left - b.rect.left);
+                        let sIdx = 0;
+                        const seenRows = new Set();
+                        for (const item of inViewBatch) {
+                            if (item.horizRow) {
+                                if (!seenRows.has(item.horizRow)) { seenRows.add(item.horizRow); revealHorizontalRow(item.horizRow); sIdx += 2; }
+                            } else if (item.el.dataset.qbRevealed !== '1') {
+                                const isCourseGrid = item.el.parentElement && (item.el.parentElement.id === 'allCoursesGrid' || item.el.parentElement.id === 'trimesterGrid');
+                                revealElementWithDelay(item.el, isCourseGrid ? Math.min(sIdx, 18) * 75 : Math.min(sIdx, 12) * 58);
+                                sIdx++;
+                            }
+                        }
+                    }
+                });
+            }, { passive: true });
 
             // Clicking Dashboard / Courses / Upload / Favorites always replays crisp 3D stagger on that page
             document.addEventListener('click', (ev) => {
