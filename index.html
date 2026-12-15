@@ -4239,7 +4239,7 @@
             min-height: calc(100vh - 80px);
         }
 
-        /* Mobile question viewer */
+        /* Mobile question viewer: bottom toolbar, >= 44px touch targets, vertical split */
         @media (max-width: 768px) {
             .qb-fullscreen-viewer {
                 width: 100%;
@@ -4247,9 +4247,16 @@
             }
 
             .qb-browser-tabstrip {
-                height: 40px;
-                padding: 0 0.4rem;
-                gap: 0.3rem;
+                order: 1;
+                height: 44px;
+                padding: 0 0.45rem;
+                gap: 0.35rem;
+            }
+
+            .qb-viewer-workspace {
+                order: 2;
+                flex: 1 1 auto;
+                min-height: 0;
             }
 
             .qb-tabstrip-brand span,
@@ -4264,18 +4271,30 @@
             }
 
             .qb-viewer-tab {
-                min-width: 52px;
+                min-width: 56px;
                 max-width: 150px;
-                padding: 0 0.45rem;
+                height: 38px;
+                padding: 0 0.5rem;
             }
 
+            .qb-tabstrip-btn,
+            .qb-add-tab-btn {
+                min-width: 38px;
+                min-height: 38px;
+            }
+
+            /* Move main action toolbar to the bottom for thumb reach */
             .qb-viewer-topbar {
+                order: 3;
                 height: auto;
-                min-height: 50px;
+                min-height: 58px;
                 flex-wrap: nowrap;
                 justify-content: flex-start;
-                padding: 0.4rem 0.5rem;
-                gap: 0.35rem;
+                padding: 0.4rem 0.55rem calc(0.45rem + env(safe-area-inset-bottom));
+                gap: 0.4rem;
+                border-bottom: none;
+                border-top: 1px solid var(--border);
+                box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.18);
                 overflow-x: auto;
                 scrollbar-width: none;
                 -webkit-overflow-scrolling: touch;
@@ -4292,16 +4311,26 @@
             }
 
             .qb-btn-back,
-            .qb-btn-icon {
-                min-width: 40px;
-                min-height: 40px;
+            .qb-btn-icon,
+            .qb-btn-tool,
+            .qb-btn-ocr,
+            .qb-btn-download,
+            .qb-anno-btn {
+                min-width: 44px;
+                min-height: 44px;
+            }
+
+            .qb-btn-icon,
+            .qb-anno-btn {
+                width: 44px;
+                height: 44px;
             }
 
             .qb-topbar-actions {
                 width: auto;
                 min-width: auto;
                 flex: 0 0 auto;
-                gap: 0.35rem;
+                gap: 0.4rem;
                 overflow: visible;
                 padding-bottom: 0;
                 scrollbar-width: none;
@@ -4317,9 +4346,21 @@
                 flex-shrink: 0;
             }
 
+            /* Open bottom-bar dropdowns cleanly upward without horizontal clipping */
+            .qb-viewer-topbar .qb-download-menu {
+                position: fixed;
+                top: auto;
+                bottom: calc(66px + env(safe-area-inset-bottom));
+                right: 12px;
+                left: auto;
+                max-width: calc(100vw - 24px);
+                z-index: 100120;
+            }
+
             .qb-doc-scroller {
                 align-items: stretch;
-                padding: 1rem 0.5rem calc(1rem + env(safe-area-inset-bottom));
+                padding: 0.85rem 0.5rem 1.25rem;
+                touch-action: pan-x pan-y;
             }
 
             .qb-doc-canvas-wrapper {
@@ -4327,11 +4368,35 @@
                 gap: 1rem;
             }
 
+            .qb-viewer-workspace.qb-split-open {
+                flex-direction: column;
+            }
+
+            .qb-viewer-workspace.qb-split-open .qb-secondary-pane {
+                border-left: none;
+                border-top: 2px solid var(--border);
+            }
+
+            .qb-viewer-workspace.qb-split-open .qb-split-resizer {
+                width: 100%;
+                height: 12px;
+                cursor: row-resize;
+                border-left: none;
+                border-right: none;
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .qb-viewer-workspace.qb-split-open .qb-split-resizer::after {
+                width: 44px;
+                height: 4px;
+            }
+
             .qb-floating-min-bubble {
                 top: auto !important;
-                left: auto !important;
-                right: 14px;
-                bottom: calc(14px + env(safe-area-inset-bottom));
+                left: 14px !important;
+                right: auto !important;
+                bottom: 14px;
                 width: 48px;
                 height: 48px;
             }
@@ -4339,97 +4404,58 @@
             .qb-annotation-toolbar.qb-floating-vertical {
                 top: auto !important;
                 left: 12px !important;
-                bottom: calc(12px + env(safe-area-inset-bottom));
-                max-height: min(58vh, 430px);
+                bottom: 12px;
+                max-height: min(56vh, 420px);
             }
 
-            .qb-topbar-actions > .qb-download-dropdown-wrapper,
-            .qb-topbar-actions > #qbViewerOpenExternal {
-                display: none;
+            .qb-viewer-quick-actions {
+                right: 14px;
+                bottom: 14px;
             }
 
-            .qb-desktop-zoom-button {
-                display: none;
+            .qb-viewer-quick-actions .qb-quick-fab {
+                min-width: 48px;
+                min-height: 48px;
             }
 
             .qb-mobile-document-actions {
-                position: absolute;
-                right: 14px;
-                bottom: calc(74px + env(safe-area-inset-bottom));
-                z-index: 59;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 0.65rem;
-            }
-
-            .qb-mobile-document-actions .qb-download-dropdown-wrapper {
-                position: relative;
-            }
-
-            .qb-mobile-document-actions .qb-btn-icon {
-                width: 48px;
-                height: 48px;
-                border-radius: 50%;
-                color: #ffffff;
-                border-color: transparent;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-            }
-
-            .qb-mobile-download-btn {
-                background: linear-gradient(135deg, #10b981, #059669);
-            }
-
-            .qb-mobile-open-btn {
-                background: linear-gradient(135deg, #3b82f6, #2563eb);
-            }
-
-            .qb-mobile-document-actions .qb-download-menu {
-                top: auto;
-                right: 0;
-                bottom: calc(100% + 0.65rem);
-                min-width: 220px;
+                display: none !important;
             }
         }
 
         @media (max-width: 480px) {
-            #qbSplitViewToggle,
-            .qb-zoom-controls .qb-btn-icon:nth-of-type(3),
-            .qb-zoom-controls .qb-btn-icon:nth-of-type(4) {
-                display: none;
-            }
-
             .qb-zoom-controls,
             .qb-page-controls {
                 padding: 0.15rem 0.25rem;
             }
 
             .qb-viewer-topbar {
-                gap: 0.2rem;
-                padding: 0.35rem 0.4rem;
+                gap: 0.25rem;
+                padding: 0.35rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
             }
 
             .qb-topbar-left {
-                gap: 0.2rem;
+                gap: 0.25rem;
             }
 
             .qb-btn-back,
-            .qb-btn-icon {
-                min-width: 36px;
-                min-height: 36px;
-                width: 36px;
-                height: 36px;
+            .qb-btn-icon,
+            .qb-btn-tool,
+            .qb-btn-ocr,
+            .qb-btn-download {
+                min-width: 44px;
+                min-height: 44px;
             }
 
             .qb-info-pill {
-                padding: 0.2rem 0.4rem;
+                padding: 0.25rem 0.45rem;
                 font-size: 0.75rem;
             }
 
             .qb-zoom-level,
             .qb-page-display {
-                min-width: 36px;
-                font-size: 0.75rem;
+                min-width: 38px;
+                font-size: 0.78rem;
             }
         }
 
@@ -5020,6 +5046,333 @@
             border-bottom: 1px solid rgba(16, 185, 129, 0.25);
             font-size: 0.76rem;
             color: #6ee7b7;
+        }
+
+        /* =========================================================
+           SPLIT VIEW DIVIDER, PAGE SKELETON, BOOKMARKS, RESUME & EXTRAS
+           ========================================================= */
+        .qb-split-resizer {
+            width: 8px;
+            cursor: col-resize;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-2);
+            border-left: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 25;
+            touch-action: none;
+            user-select: none;
+            transition: background 0.15s ease;
+        }
+        .qb-split-resizer::after {
+            content: '';
+            width: 3px;
+            height: 44px;
+            border-radius: 9999px;
+            background: var(--text-muted);
+            opacity: 0.5;
+            transition: background 0.15s ease, opacity 0.15s ease;
+        }
+        .qb-split-resizer:hover,
+        .qb-split-resizer.dragging {
+            background: rgba(243, 112, 33, 0.18);
+        }
+        .qb-split-resizer:hover::after,
+        .qb-split-resizer.dragging::after {
+            background: #f37021;
+            opacity: 1;
+        }
+        .qb-viewer-workspace.qb-split-open .qb-split-resizer {
+            display: flex;
+        }
+
+        .qb-split-header-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .qb-split-sync-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .qb-split-sync-btn.active {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+        @keyframes qbSkeletonShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .qb-page-skeleton {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            background: linear-gradient(110deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+            background-size: 200% 100%;
+            animation: qbSkeletonShimmer 1.35s ease infinite;
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 600;
+            pointer-events: none;
+        }
+        [data-theme="dark"] .qb-page-skeleton {
+            background: linear-gradient(110deg, #1e293b 25%, #334155 37%, #1e293b 63%);
+            background-size: 200% 100%;
+            color: #94a3b8;
+        }
+
+        /* Page Bookmarks & Reading Resume Banner */
+        .qb-bookmark-controls {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+        .qb-bookmark-btn.bookmarked {
+            color: #f59e0b !important;
+            border-color: rgba(245, 158, 11, 0.45);
+            background: rgba(245, 158, 11, 0.14);
+        }
+        .qb-bookmark-count {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.08rem 0.35rem;
+            border-radius: 9999px;
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            display: none;
+        }
+        .qb-bookmark-count.visible {
+            display: inline-block;
+        }
+        .qb-page-bookmark-tag {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            z-index: 5;
+            background: rgba(245, 158, 11, 0.94);
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            pointer-events: none;
+        }
+
+        .qb-resume-banner {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 55;
+            display: none;
+            align-items: center;
+            gap: 0.65rem;
+            background: rgba(15, 23, 42, 0.94);
+            color: #f8fafc;
+            border: 1px solid rgba(243, 112, 33, 0.55);
+            border-radius: 9999px;
+            padding: 0.4rem 0.55rem 0.4rem 0.95rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            font-size: 0.8rem;
+            backdrop-filter: blur(12px);
+            max-width: calc(100% - 24px);
+        }
+        .qb-resume-banner.active {
+            display: inline-flex;
+        }
+        .qb-resume-btn {
+            background: linear-gradient(135deg, #f37021, #ea580c);
+            color: #fff;
+            border: none;
+            border-radius: 9999px;
+            padding: 0.28rem 0.7rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .qb-resume-dismiss {
+            background: rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* Floating Quick Actions Menu on Right Side of Viewer */
+        .qb-viewer-quick-actions {
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            z-index: 62;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+        .qb-quick-fab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.58rem 0.9rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #ef4444, #f37021);
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 10px 28px rgba(239, 68, 68, 0.42);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .qb-quick-fab:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 14px 32px rgba(239, 68, 68, 0.56);
+        }
+        .qb-quick-actions-menu {
+            display: none;
+            flex-direction: column;
+            min-width: 215px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.4rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        }
+        .qb-quick-actions-menu.active {
+            display: flex;
+        }
+        .qb-quick-actions-menu button {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: 100%;
+            text-align: left;
+            padding: 0.55rem 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-main);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .qb-quick-actions-menu button:hover {
+            background: var(--surface-2);
+            color: var(--orange);
+        }
+
+        /* Presentation Mode */
+        .qb-fullscreen-viewer.qb-presentation-mode .qb-browser-tabstrip,
+        .qb-fullscreen-viewer.qb-presentation-mode .qb-viewer-topbar,
+        .qb-fullscreen-viewer.qb-presentation-mode #qbAnnotationToolbar,
+        .qb-fullscreen-viewer.qb-presentation-mode #qbFloatingMinBubble,
+        .qb-fullscreen-viewer.qb-presentation-mode #qbViewerQuickActions {
+            display: none !important;
+        }
+        .qb-fullscreen-viewer.qb-presentation-mode .qb-viewer-workspace {
+            background: #05070b;
+        }
+        .qb-presentation-hud {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100090;
+            display: none;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.42rem 0.85rem;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(12px);
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+        .qb-fullscreen-viewer.qb-presentation-mode .qb-presentation-hud {
+            display: inline-flex;
+        }
+        .qb-presentation-hud button {
+            background: rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            border: none;
+            border-radius: 9999px;
+            padding: 0.32rem 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .qb-presentation-hud button:hover {
+            background: rgba(243, 112, 33, 0.85);
+        }
+
+        /* Clean Document Printing */
+        #qbPrintStage {
+            display: none;
+        }
+        @media print {
+            body.qb-printing-doc > *:not(#qbPrintStage) {
+                display: none !important;
+            }
+            body.qb-printing-doc #qbPrintStage {
+                display: block !important;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: #ffffff;
+            }
+            #qbPrintStage .qb-print-page {
+                page-break-after: always;
+                break-after: page;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            #qbPrintStage .qb-print-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            #qbPrintStage img {
+                max-width: 100%;
+                height: auto;
+                display: block;
+            }
         }
     </style>
     <script>
@@ -6076,7 +6429,16 @@
                 </button>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- "Acknowledgement" Popup Modal -->
     <div id="acknowledgementModalOverlay" class="ack-overlay" onclick="handleAcknowledgementOverlayClick(event)">
@@ -6141,7 +6503,16 @@
                 </button>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Full Browser Question Viewer & Multi-Tab Teacher Studio Overlay -->
     <div id="fullBrowserViewer" class="qb-fullscreen-viewer" style="display: none;">
@@ -6160,10 +6531,13 @@
             </div>
 
             <div class="qb-tabstrip-right">
-                <button type="button" class="qb-tabstrip-btn" onclick="toggleViewerFullscreen()" title="Fullscreen mode">
+                <button type="button" class="qb-tabstrip-btn" id="qbPresentationBtn" onclick="togglePresentationMode()" title="Presentation Mode (M)">
+                    <i class="fas fa-chalkboard"></i>
+                </button>
+                <button type="button" class="qb-tabstrip-btn" onclick="toggleViewerFullscreen()" title="Fullscreen mode (F)">
                     <i class="fas fa-expand" id="qbFullscreenIcon"></i>
                 </button>
-                <button type="button" class="qb-tabstrip-btn qb-close-studio-btn" onclick="closeFullBrowserViewer()" title="Close Question Studio">
+                <button type="button" class="qb-tabstrip-btn qb-close-studio-btn" onclick="closeFullBrowserViewer()" title="Close Question Studio (Esc)">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
@@ -6213,10 +6587,29 @@
 
                 <!-- Page Navigation -->
                 <div class="qb-page-controls" id="qbPageNavControls">
-                    <button type="button" onclick="prevDocPage()" class="qb-btn-icon" id="qbBtnPrevPage"><i class="fas fa-chevron-left"></i></button>
+                    <button type="button" onclick="prevDocPage()" class="qb-btn-icon" id="qbBtnPrevPage" title="Previous Page (Left Arrow)"><i class="fas fa-chevron-left"></i></button>
                     <span class="qb-page-display"><span id="qbCurrentPageNum">1</span> / <span id="qbTotalPagesNum">1</span></span>
-                    <button type="button" onclick="nextDocPage()" class="qb-btn-icon" id="qbBtnNextPage"><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="nextDocPage()" class="qb-btn-icon" id="qbBtnNextPage" title="Next Page (Right Arrow)"><i class="fas fa-chevron-right"></i></button>
                 </div>
+
+                <!-- Page Bookmarks -->
+                <div class="qb-bookmark-controls qb-download-dropdown-wrapper" id="qbBookmarkWrapper">
+                    <button type="button" class="qb-btn-icon qb-bookmark-btn" id="qbBookmarkPageBtn" onclick="toggleCurrentPageBookmark()" title="Bookmark Current Page (B)">
+                        <i class="far fa-bookmark" id="qbBookmarkPageIcon"></i>
+                    </button>
+                    <button type="button" class="qb-btn-icon" id="qbBookmarksDropdownBtn" onclick="toggleViewerDownloadMenu(event, 'qbBookmarksMenu')" title="View Bookmarked Pages" style="width:auto; padding:0 0.45rem; gap:0.28rem;">
+                        <i class="fas fa-chevron-down" style="font-size:0.7rem;"></i>
+                        <span class="qb-bookmark-count" id="qbBookmarkCountBadge">0</span>
+                    </button>
+                    <div class="qb-download-menu" id="qbBookmarksMenu">
+                        <div style="padding:0.4rem 0.6rem; font-size:0.78rem; color:var(--text-muted);">No bookmarks yet. Press B or click the bookmark icon on any page.</div>
+                    </div>
+                </div>
+
+                <!-- Print & Presentation -->
+                <button type="button" class="qb-btn-icon" id="qbPrintBtn" onclick="printViewerDoc()" title="Print Document (Ctrl+P / P)">
+                    <i class="fas fa-print"></i>
+                </button>
 
                 <!-- Download Dropdown -->
                 <div class="qb-download-dropdown-wrapper">
@@ -6224,9 +6617,11 @@
                         <i class="fas fa-download"></i> <span>Download</span> <i class="fas fa-chevron-down" style="font-size:0.75rem;"></i>
                     </button>
                     <div class="qb-download-menu" id="qbViewerDownloadMenu">
-                        <button type="button" onclick="downloadCurrentTabPaper(false)"><i class="fas fa-file-pdf"></i> Download Question PDF</button>
-                        <button type="button" id="qbDlSolutionOpt" data-solution-download-option onclick="downloadCurrentTabPaper(true)"><i class="fas fa-check-circle"></i> Download Solution PDF</button>
-                        <button type="button" onclick="exportAnnotatedCanvasImage()"><i class="fas fa-file-image"></i> Export Annotated Image (PNG)</button>
+                        <button type="button" onclick="downloadCurrentTabPaper(false)"><i class="fas fa-file-pdf"></i> Original PDF</button>
+                        <button type="button" id="qbDlSolutionOpt" data-solution-download-option onclick="downloadCurrentTabPaper(true)"><i class="fas fa-check-circle"></i> Solution PDF</button>
+                        <button type="button" onclick="downloadAnnotatedPdf()"><i class="fas fa-highlighter" style="color:#f37021;"></i> Annotated PDF (Flattened)</button>
+                        <button type="button" onclick="downloadPdfOcrTextFile()"><i class="fas fa-file-alt" style="color:#10b981;"></i> OCR Text (.txt)</button>
+                        <button type="button" onclick="exportAnnotatedCanvasImage()"><i class="fas fa-file-image"></i> Annotated Image (PNG)</button>
                     </div>
                 </div>
 
@@ -6348,24 +6743,29 @@
                 <i class="fas fa-pen-nib"></i>
             </button>
 
-            <!-- Mobile-only floating document actions -->
-            <div class="qb-mobile-document-actions" aria-label="Document actions">
-                <div class="qb-download-dropdown-wrapper">
-                    <button type="button" class="qb-btn-icon qb-mobile-download-btn" onclick="toggleViewerDownloadMenu(event, 'qbMobileViewerDownloadMenu')" title="Download options" aria-label="Download options">
-                        <i class="fas fa-download"></i>
-                    </button>
-                    <div class="qb-download-menu" id="qbMobileViewerDownloadMenu">
-                        <button type="button" onclick="downloadCurrentTabPaper(false)"><i class="fas fa-file-pdf"></i> Download Question PDF</button>
-                        <button type="button" data-solution-download-option onclick="downloadCurrentTabPaper(true)"><i class="fas fa-check-circle"></i> Download Solution PDF</button>
-                        <button type="button" onclick="exportAnnotatedCanvasImage()"><i class="fas fa-file-image"></i> Export Annotated Image (PNG)</button>
-                    </div>
+            <!-- Floating Quick Actions Menu (Right Corner) -->
+            <div class="qb-viewer-quick-actions" id="qbViewerQuickActions">
+                <div class="qb-quick-actions-menu" id="qbViewerQuickActionsMenu" role="menu" aria-label="PDF Quick Actions">
+                    <button type="button" onclick="toggleCurrentPageBookmark(); closeQuickActionsMenu();"><i class="fas fa-bookmark" style="color:#f59e0b;"></i> Bookmark This Page (B)</button>
+                    <button type="button" onclick="printViewerDoc(); closeQuickActionsMenu();"><i class="fas fa-print" style="color:#3b82f6;"></i> Print Document (P)</button>
+                    <button type="button" onclick="togglePresentationMode(); closeQuickActionsMenu();"><i class="fas fa-chalkboard" style="color:#a855f7;"></i> Presentation Mode (M)</button>
+                    <button type="button" onclick="downloadAnnotatedPdf(); closeQuickActionsMenu();"><i class="fas fa-file-pdf" style="color:#f37021;"></i> Download Annotated PDF</button>
+                    <button type="button" onclick="downloadPdfOcrTextFile(); closeQuickActionsMenu();"><i class="fas fa-file-alt" style="color:#10b981;"></i> Download OCR Text (.txt)</button>
+                    <button type="button" onclick="toggleFloatingToolbarMinimized(false); closeQuickActionsMenu();"><i class="fas fa-pen-nib" style="color:#ec4899;"></i> Open Studio Annotations</button>
                 </div>
-                <a id="qbMobileViewerOpenExternal" href="#" target="_blank" class="qb-btn-icon qb-mobile-open-btn" title="Open PDF in a new tab" aria-label="Open PDF in a new tab">
-                    <i class="fas fa-external-link-alt"></i>
-                </a>
+                <button type="button" class="qb-quick-fab" id="qbViewerQuickFab" onclick="toggleQuickActionsMenu(event)" title="PDF Quick Actions Menu" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-sliders-h"></i> <span>Quick Actions</span>
+                </button>
             </div>
+
             <!-- Main Pane (Active Tab) -->
             <div class="qb-viewer-pane" id="qbMainPane">
+                <div class="qb-resume-banner" id="qbResumeBanner" role="status">
+                    <i class="fas fa-history" style="color:#f37021;"></i>
+                    <span id="qbResumeBannerText">Resume from Page 2?</span>
+                    <button type="button" class="qb-resume-btn" id="qbResumeJumpBtn" onclick="resumeSavedReadingPosition()">Resume</button>
+                    <button type="button" class="qb-resume-dismiss" onclick="dismissResumeBanner()" title="Dismiss">&times;</button>
+                </div>
                 <div class="qb-doc-scroller" id="qbMainDocScroller">
                     <div class="qb-doc-canvas-wrapper" id="qbMainCanvasWrapper">
                         <!-- PDF pages and drawing overlay canvas elements are rendered here -->
@@ -6385,11 +6785,19 @@
                 </div>
             </div>
 
+            <!-- Draggable Split View Divider -->
+            <div class="qb-split-resizer" id="qbSplitResizer" role="separator" aria-orientation="vertical" title="Drag to resize Split View (Double-click to reset 50/50)"></div>
+
             <!-- Secondary Pane (For Split Screen Comparison) -->
             <div class="qb-viewer-pane qb-secondary-pane" id="qbSecondaryPane" style="display:none;">
                 <div class="qb-split-header">
-                    <span id="qbSplitDocTitle">Select Question to Compare</span>
-                    <button type="button" onclick="toggleSplitViewMode(false)" class="qb-btn-icon"><i class="fas fa-times"></i></button>
+                    <span id="qbSplitDocTitle" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Select Question to Compare</span>
+                    <div class="qb-split-header-actions">
+                        <button type="button" id="qbSplitSyncBtn" class="qb-split-sync-btn" onclick="toggleSplitSyncScroll()" title="Sync scroll between panes">
+                            <i class="fas fa-link"></i> <span>Sync Scroll</span>
+                        </button>
+                        <button type="button" onclick="toggleSplitViewMode(false)" class="qb-btn-icon" title="Close Split View"><i class="fas fa-times"></i></button>
+                    </div>
                 </div>
                 <div class="qb-doc-scroller" id="qbSecondaryDocScroller">
                     <div class="qb-doc-canvas-wrapper" id="qbSecondaryCanvasWrapper"></div>
@@ -6437,7 +6845,16 @@
                 </button>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Question Picker Modal (for the '+' new tab button) -->
     <div id="questionPickerModal" class="modal-overlay" style="z-index: 100050; display: none;">
@@ -6470,7 +6887,16 @@
                 </div>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Stats Detail Modal (Contributors, Courses, Questions, Solutions, Notes) -->
     <div class="modal-overlay" id="statsListModal" style="display:none; z-index:100060; padding:1.25rem; justify-content:center; align-items:center;">
@@ -6534,7 +6960,16 @@
                 </div>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Keyboard Shortcuts Help Modal -->
     <div class="modal-overlay" id="qbShortcutsModal" style="display:none; z-index:100080; padding:1.25rem; justify-content:center; align-items:center;" role="dialog" aria-modal="true" aria-labelledby="qbShortcutsTitle">
@@ -6565,7 +7000,8 @@
                         <div class="qb-shortcut-row"><span>Previous / Next Page</span><span><span class="qb-kbd">←</span> / <span class="qb-kbd">→</span></span></div>
                         <div class="qb-shortcut-row"><span>Zoom In / Out / Fit Width</span><span><span class="qb-kbd">+</span> / <span class="qb-kbd">-</span> / <span class="qb-kbd">0</span></span></div>
                         <div class="qb-shortcut-row"><span>Rotate 90° / Fullscreen</span><span><span class="qb-kbd">R</span> / <span class="qb-kbd">F</span></span></div>
-                        <div class="qb-shortcut-row"><span>Open OCR Extracted Text</span><span><span class="qb-kbd">O</span></span></div>
+                        <div class="qb-shortcut-row"><span>Presentation / Print</span><span><span class="qb-kbd">M</span> / <span class="qb-kbd">P</span></span></div>
+                        <div class="qb-shortcut-row"><span>Bookmark Page / Open OCR</span><span><span class="qb-kbd">B</span> / <span class="qb-kbd">O</span></span></div>
                         <div class="qb-shortcut-row"><span>Switch Open Tabs</span><span><span class="qb-kbd">[</span> / <span class="qb-kbd">]</span></span></div>
                         <div class="qb-shortcut-row"><span>Highlight / Underline / Strike</span><span><span class="qb-kbd">H</span> / <span class="qb-kbd">U</span> / <span class="qb-kbd">S</span></span></div>
                         <div class="qb-shortcut-row"><span>Undo / Redo Annotation</span><span><span class="qb-kbd">Ctrl</span>+<span class="qb-kbd">Z</span> / <span class="qb-kbd">Y</span></span></div>
@@ -6574,7 +7010,16 @@
                 </div>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- PDF Viewer Modal -->
     <div class="modal-overlay" id="pdfModal">
@@ -6591,7 +7036,16 @@
                 <iframe id="pdfModalIframe" src="" style="width: 100%; height: 100%; border: none; min-height: 500px;"></iframe>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer"></div>
@@ -11466,6 +11920,7 @@
                 toggleFloatingToolbarMinimized(true);
             }
 
+            if (typeof dismissResumeBanner === 'function') dismissResumeBanner();
             renderViewerTabs();
             renderActiveTabDocument();
         };
@@ -11473,9 +11928,14 @@
         window.closeFullBrowserViewer = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (activeTab) {
+                if (typeof saveReadingProgressForTab === 'function') saveReadingProgressForTab(activeTab);
                 activeTab.ocrRunToken = (activeTab.ocrRunToken || 0) + 1;
                 activeTab.ocrAutoRunning = false;
             }
+            if (typeof togglePresentationMode === 'function' && document.getElementById('fullBrowserViewer')?.classList.contains('qb-presentation-mode')) {
+                togglePresentationMode(false);
+            }
+            if (typeof closeQuickActionsMenu === 'function') closeQuickActionsMenu();
             const viewer = document.getElementById('fullBrowserViewer');
             if (viewer) viewer.style.display = 'none';
             document.body.style.overflow = '';
@@ -11725,6 +12185,10 @@
                     tab.currentPage = Math.max(1, Math.min(maxPage, anchor.pageNum));
                     const curEl = document.getElementById('qbCurrentPageNum');
                     if (curEl) curEl.innerText = tab.currentPage;
+                    const presCur = typeof document.getElementById === 'function' ? document.getElementById('qbPresentCurPage') : null;
+                    if (presCur) presCur.innerText = tab.currentPage;
+                    if (typeof updateCurrentPageBookmarkButton === 'function') updateCurrentPageBookmarkButton(tab);
+                    if (typeof saveReadingProgressForTab === 'function') saveReadingProgressForTab(tab);
                 }
                 return tab.scrollAnchor;
             }
@@ -11780,6 +12244,9 @@
                         tab.currentPage = targetPage;
                         const curEl = document.getElementById('qbCurrentPageNum');
                         if (curEl) curEl.innerText = tab.currentPage;
+                        const presCur = typeof document.getElementById === 'function' ? document.getElementById('qbPresentCurPage') : null;
+                        if (presCur) presCur.innerText = tab.currentPage;
+                        if (typeof updateCurrentPageBookmarkButton === 'function') updateCurrentPageBookmarkButton(tab);
                     }
                 } else if (anchor.isWordRatio) {
                     const maxScrollY = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
@@ -11936,12 +12403,12 @@
                 }
             }
 
-            // PDF.js high-performance canvas rendering with selectable textLayer & annotations
+            // PDF.js high-performance virtualized renderer (visible + 1-page buffer, skeleton, & LRU page cache)
             if (typeof pdfjsLib !== 'undefined') {
                 try {
                     wrapper.style.display = 'flex';
                     iframeWrapper.style.display = 'none';
-                    wrapper.innerHTML = `<div style="color:white; padding:2rem; display:flex; align-items:center; gap:0.6rem;"><i class="fas fa-spinner fa-spin"></i> Rendering ${courseDisplay} ${activeTab.paper.semester || ''} PDF...</div>`;
+                    wrapper.innerHTML = `<div class="qb-page-container" style="width:min(760px, 92vw); height:420px;"><div class="qb-page-skeleton"><i class="fas fa-spinner fa-spin" style="font-size:1.35rem; color:var(--orange);"></i><span>Loading ${escapeHtml(courseDisplay)} ${escapeHtml(activeTab.paper.semester || '')} PDF...</span></div></div>`;
 
                     let pdfDoc = loadedPdfDocs[pdfUrl];
                     if (!pdfDoc) {
@@ -11960,6 +12427,10 @@
                     activeTab.currentPage = Math.max(1, Math.min(pdfDoc.numPages, activeTab.currentPage || 1));
                     document.getElementById('qbTotalPagesNum').innerText = pdfDoc.numPages;
                     document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
+                    const presTotal = document.getElementById('qbPresentTotalPages');
+                    const presCur = document.getElementById('qbPresentCurPage');
+                    if (presTotal) presTotal.innerText = pdfDoc.numPages;
+                    if (presCur) presCur.innerText = activeTab.currentPage;
 
                     wrapper.innerHTML = '';
 
@@ -11990,6 +12461,10 @@
                         pageContainer.dataset.displayScale = displayScale;
                         pageContainer.style.width = `${displayViewport.width}px`;
                         pageContainer.style.height = `${displayViewport.height}px`;
+
+                        const skeletonDiv = document.createElement('div');
+                        skeletonDiv.className = 'qb-page-skeleton';
+                        skeletonDiv.innerHTML = `<i class="fas fa-file-pdf" style="font-size:1.35rem; opacity:0.65;"></i><span>Page ${pageNum} of ${pdfDoc.numPages}</span>`;
 
                         const pdfCanvas = document.createElement('canvas');
                         pdfCanvas.className = 'qb-pdf-page-canvas';
@@ -12025,9 +12500,10 @@
                         pageContainer.appendChild(pdfCanvas);
                         pageContainer.appendChild(textLayerDiv);
                         pageContainer.appendChild(annoCanvas);
+                        pageContainer.appendChild(skeletonDiv);
                         wrapper.appendChild(pageContainer);
 
-                        pagesMeta.push({ pageNum, page, scale, viewport, displayViewport, pdfCanvas, textLayerDiv, annoCanvas });
+                        pagesMeta.push({ pageNum, page, scale, displayScale, viewport, displayViewport, pageContainer, skeletonDiv, pdfCanvas, textLayerDiv, annoCanvas, pdfUrl, rotation: activeTab.rotation, dpr });
                     }
 
                     if (renderToken !== currentRenderToken) return;
@@ -12041,74 +12517,24 @@
                         activeTab.ocrRotation = activeTab.rotation;
                     }
                     updatePdfOcrStatusIndicator(activeTab);
+                    if (typeof renderBookmarksUi === 'function') renderBookmarksUi(activeTab);
+                    if (typeof checkAndShowResumeBanner === 'function' && !activeTab.resumeBannerChecked) {
+                        activeTab.resumeBannerChecked = true;
+                        checkAndShowResumeBanner(activeTab);
+                    }
 
-                    const targetPage = activeTab.scrollAnchor?.pageNum || activeTab.currentPage || 1;
-                    const renderOrder = [...pagesMeta].sort((a, b) => Math.abs(a.pageNum - targetPage) - Math.abs(b.pageNum - targetPage));
-
-                    for (const item of renderOrder) {
-                        if (renderToken !== currentRenderToken) return;
-
-                        // Render PDF page into canvas
-                        const renderContext = {
-                            canvasContext: item.pdfCanvas.getContext('2d'),
-                            viewport: item.viewport
-                        };
-                        await item.page.render(renderContext).promise;
-                        if (renderToken !== currentRenderToken) return;
-
-                        // Render high-precision selectable text layer (pdfjs-dist TextLayer / renderTextLayer)
-                        let nativeChars = 0;
-                        let nativeItems = 0;
-                        try {
-                            const textContent = await item.page.getTextContent();
-                            if (renderToken !== currentRenderToken) return;
-                            const txtItems = textContent?.items || [];
-                            nativeItems = txtItems.filter(t => String(t.str || '').trim().length > 0).length;
-                            nativeChars = txtItems.reduce((acc, t) => acc + String(t.str || '').trim().length, 0);
-                            if (typeof pdfjsLib.TextLayer === 'function') {
-                                const textLayer = new pdfjsLib.TextLayer({
-                                    textContentSource: textContent,
-                                    container: item.textLayerDiv,
-                                    viewport: item.displayViewport
-                                });
-                                await textLayer.render();
-                            } else if (typeof pdfjsLib.renderTextLayer === 'function') {
-                                const textLayerTask = pdfjsLib.renderTextLayer({
-                                    textContentSource: textContent,
-                                    textContent: textContent,
-                                    container: item.textLayerDiv,
-                                    viewport: item.displayViewport,
-                                    textDivs: []
-                                });
-                                if (textLayerTask && textLayerTask.promise) {
-                                    await textLayerTask.promise;
-                                }
-                            }
-                        } catch (txtErr) {
-                            console.warn('Text layer render notice:', txtErr);
-                        }
-
-                        if (nativeChars < 120 || nativeItems < 8) {
-                            activeTab.scannedPages.add(item.pageNum);
-                            updatePdfOcrStatusIndicator(activeTab);
-                        }
-                        if (activeTab.ocrByPage[item.pageNum]) {
-                            injectOcrTextLayerForPage(item.pageNum, activeTab.ocrByPage[item.pageNum], item.textLayerDiv);
-                        }
-
-                        if (renderToken !== currentRenderToken) return;
-
-                        // Setup annotation events on this page canvas
-                        setupAnnotationCanvasEvents(item.annoCanvas, item.pageNum, item.scale);
-                        // Draw existing annotations
-                        drawPageAnnotations(item.annoCanvas, item.pageNum, item.scale);
+                    // Phase 2: Virtualized visible + 1-page buffer rendering with LRU canvas cache
+                    activeTab._pagesMeta = pagesMeta;
+                    if (typeof setupVirtualizedPdfPageRendering === 'function') {
+                        await setupVirtualizedPdfPageRendering(activeTab, pdfDoc, pagesMeta, renderToken);
                     }
 
                     setAnnotationTool(currentAnnotationTool);
-                    if (activeTab.scannedPages.size > 0) {
-                        autoRunPdfOcrForTab(activeTab, pdfDoc, targetPage);
-                    } else {
-                        updatePdfOcrStatusIndicator(activeTab);
+
+                    if (typeof autoInspectAndRunPdfOcr === 'function') {
+                        autoInspectAndRunPdfOcr(activeTab, pdfDoc, activeTab.scrollAnchor?.pageNum || activeTab.currentPage || 1);
+                    } else if (activeTab.scannedPages.size > 0) {
+                        autoRunPdfOcrForTab(activeTab, pdfDoc, activeTab.scrollAnchor?.pageNum || activeTab.currentPage || 1);
                     }
                     return;
                 } catch (pdfErr) {
@@ -12354,8 +12780,8 @@
             ctx.restore();
         }
 
-        function drawPageAnnotations(canvas, pageNum, scale = 1) {
-            const activeTab = openViewerTabs[activeViewerTabIndex];
+        function drawPageAnnotations(canvas, pageNum, scale = 1, explicitTab = null) {
+            const activeTab = explicitTab || openViewerTabs[activeViewerTabIndex];
             if (!activeTab || !canvas) return;
 
             const ctx = canvas.getContext('2d');
@@ -13035,9 +13461,837 @@
             showToast('Annotations cleared (Undo with Ctrl+Z)', 'info');
         };
 
-        window.exportAnnotatedCanvasImage = function() {
+        // =========================================================
+        // PERFORMANCE ENGINE: VIRTUALIZED BUFFER RENDER + PAGE BITMAP CACHE
+        // =========================================================
+        const QB_PAGE_CACHE_LIMIT = 24;
+        const qbRenderedPageCache = new Map();
+        const qbTextContentCache = new Map();
+        let activePageObserver = null;
+        let activeVirtualState = null;
+
+        function setLruCacheEntry(map, key, value, maxSize) {
+            if (map.has(key)) map.delete(key);
+            map.set(key, value);
+            while (map.size > maxSize) {
+                const oldestKey = map.keys().next().value;
+                map.delete(oldestKey);
+            }
+        }
+
+        function getLruCacheEntry(map, key) {
+            if (!map.has(key)) return null;
+            const val = map.get(key);
+            map.delete(key);
+            map.set(key, val);
+            return val;
+        }
+
+        function makePageCacheKey(pdfUrl, pageNum, displayScale, rotation, dpr) {
+            return `${pdfUrl}|p${pageNum}|s${Number(displayScale).toFixed(3)}|r${rotation || 0}|d${Number(dpr || 1).toFixed(2)}`;
+        }
+
+        async function paintPdfPageMeta(item, tab, pdfDoc, renderToken) {
+            if (!item || item.rendered || item.rendering) return;
+            if (renderToken !== currentRenderToken) return;
+            item.rendering = true;
+
+            try {
+                const cacheKey = makePageCacheKey(item.pdfUrl, item.pageNum, item.displayScale, item.rotation, item.dpr);
+                const cached = getLruCacheEntry(qbRenderedPageCache, cacheKey);
+                const canvasCtx = item.pdfCanvas.getContext('2d');
+
+                if (cached && cached.canvas && cached.canvas.width === item.pdfCanvas.width && cached.canvas.height === item.pdfCanvas.height) {
+                    canvasCtx.drawImage(cached.canvas, 0, 0);
+                } else {
+                    await item.page.render({
+                        canvasContext: canvasCtx,
+                        viewport: item.viewport
+                    }).promise;
+                    if (renderToken !== currentRenderToken) return;
+
+                    // Store clean offscreen snapshot in LRU cache for instant revisit / zoom bounce / split reuse
+                    try {
+                        const snap = document.createElement('canvas');
+                        snap.width = item.pdfCanvas.width;
+                        snap.height = item.pdfCanvas.height;
+                        snap.getContext('2d').drawImage(item.pdfCanvas, 0, 0);
+                        setLruCacheEntry(qbRenderedPageCache, cacheKey, { canvas: snap }, QB_PAGE_CACHE_LIMIT);
+                    } catch (_) {}
+                }
+
+                if (renderToken !== currentRenderToken) return;
+
+                // Selectable text layer (uses cached PDF text content when zooming)
+                let nativeChars = 0;
+                let nativeItems = 0;
+                try {
+                    const txtCacheKey = `${item.pdfUrl}|p${item.pageNum}`;
+                    let textContent = getLruCacheEntry(qbTextContentCache, txtCacheKey);
+                    if (!textContent) {
+                        textContent = await item.page.getTextContent();
+                        if (renderToken !== currentRenderToken) return;
+                        setLruCacheEntry(qbTextContentCache, txtCacheKey, textContent, 48);
+                    }
+                    const txtItems = textContent?.items || [];
+                    nativeItems = txtItems.filter(t => String(t.str || '').trim().length > 0).length;
+                    nativeChars = txtItems.reduce((acc, t) => acc + String(t.str || '').trim().length, 0);
+
+                    item.textLayerDiv.innerHTML = '';
+                    if (typeof pdfjsLib.TextLayer === 'function') {
+                        const textLayer = new pdfjsLib.TextLayer({
+                            textContentSource: textContent,
+                            container: item.textLayerDiv,
+                            viewport: item.displayViewport
+                        });
+                        await textLayer.render();
+                    } else if (typeof pdfjsLib.renderTextLayer === 'function') {
+                        const textLayerTask = pdfjsLib.renderTextLayer({
+                            textContentSource: textContent,
+                            textContent: textContent,
+                            container: item.textLayerDiv,
+                            viewport: item.displayViewport,
+                            textDivs: []
+                        });
+                        if (textLayerTask && textLayerTask.promise) {
+                            await textLayerTask.promise;
+                        }
+                    }
+                } catch (txtErr) {
+                    console.warn('Text layer render notice:', txtErr);
+                }
+
+                if (renderToken !== currentRenderToken) return;
+
+                if (nativeChars < 120 || nativeItems < 8) {
+                    tab.scannedPages.add(item.pageNum);
+                    updatePdfOcrStatusIndicator(tab);
+                }
+                if (tab.ocrByPage[item.pageNum]) {
+                    injectOcrTextLayerForPage(item.pageNum, tab.ocrByPage[item.pageNum], item.textLayerDiv);
+                }
+
+                setupAnnotationCanvasEvents(item.annoCanvas, item.pageNum, item.scale);
+                drawPageAnnotations(item.annoCanvas, item.pageNum, item.scale, tab);
+
+                if (item.skeletonDiv && item.skeletonDiv.parentNode) {
+                    item.skeletonDiv.remove();
+                }
+                item.rendered = true;
+                item.pageContainer.dataset.rendered = '1';
+                setAnnotationTool(currentAnnotationTool);
+            } finally {
+                item.rendering = false;
+            }
+        }
+
+        function getVisiblePlusBufferIndices(pagesMeta) {
+            const scroller = document.getElementById('qbMainDocScroller');
+            if (!scroller || !pagesMeta.length) return new Set([0, Math.min(1, pagesMeta.length - 1)]);
+            const sRect = scroller.getBoundingClientRect();
+            const visibleIdx = [];
+            pagesMeta.forEach((meta, idx) => {
+                const r = meta.pageContainer.getBoundingClientRect();
+                if (r.bottom >= sRect.top - 40 && r.top <= sRect.bottom + 40) {
+                    visibleIdx.push(idx);
+                }
+            });
+            const minIdx = visibleIdx.length > 0 ? Math.max(0, Math.min(...visibleIdx) - 1) : 0;
+            const maxIdx = visibleIdx.length > 0 ? Math.min(pagesMeta.length - 1, Math.max(...visibleIdx) + 1) : Math.min(pagesMeta.length - 1, 1);
+            const allowed = new Set();
+            for (let i = minIdx; i <= maxIdx; i++) allowed.add(i);
+            return allowed;
+        }
+
+        async function scheduleVirtualizedRender(state) {
+            if (!state || state.renderToken !== currentRenderToken || state.draining) return;
+            state.draining = true;
+            try {
+                while (state.renderToken === currentRenderToken) {
+                    const targetIndices = getVisiblePlusBufferIndices(state.pagesMeta);
+                    const centerPage = state.tab.scrollAnchor?.pageNum || state.tab.currentPage || 1;
+                    const todo = Array.from(targetIndices)
+                        .map(idx => state.pagesMeta[idx])
+                        .filter(m => m && !m.rendered && !m.rendering)
+                        .sort((a, b) => Math.abs(a.pageNum - centerPage) - Math.abs(b.pageNum - centerPage));
+                    if (todo.length === 0) break;
+                    await paintPdfPageMeta(todo[0], state.tab, state.pdfDoc, state.renderToken);
+                }
+            } finally {
+                state.draining = false;
+            }
+        }
+
+        async function setupVirtualizedPdfPageRendering(tab, pdfDoc, pagesMeta, renderToken) {
+            if (activePageObserver) {
+                activePageObserver.disconnect();
+                activePageObserver = null;
+            }
+            const state = { tab, pdfDoc, pagesMeta, renderToken, draining: false };
+            activeVirtualState = state;
+
+            const scroller = document.getElementById('qbMainDocScroller');
+            if ('IntersectionObserver' in window && scroller) {
+                activePageObserver = new IntersectionObserver(() => {
+                    if (state.renderToken === currentRenderToken) {
+                        scheduleVirtualizedRender(state);
+                    }
+                }, { root: scroller, rootMargin: '320px 0px', threshold: 0.01 });
+                pagesMeta.forEach(m => activePageObserver.observe(m.pageContainer));
+            }
+
+            await scheduleVirtualizedRender(state);
+        }
+
+        async function autoInspectAndRunPdfOcr(tab, pdfDoc, priorityPage = 1) {
+            if (!tab || !pdfDoc) return;
+            const url = tab.pdfUrl;
+            for (let p = 1; p <= pdfDoc.numPages; p++) {
+                if (openViewerTabs[activeViewerTabIndex]?.id !== tab.id || tab.pdfUrl !== url) return;
+                try {
+                    const txtCacheKey = `${url}|p${p}`;
+                    let textContent = getLruCacheEntry(qbTextContentCache, txtCacheKey);
+                    if (!textContent) {
+                        const page = await pdfDoc.getPage(p);
+                        textContent = await page.getTextContent();
+                        setLruCacheEntry(qbTextContentCache, txtCacheKey, textContent, 48);
+                    }
+                    const txtItems = textContent?.items || [];
+                    const nativeItems = txtItems.filter(t => String(t.str || '').trim().length > 0).length;
+                    const nativeChars = txtItems.reduce((acc, t) => acc + String(t.str || '').trim().length, 0);
+                    if (nativeChars < 120 || nativeItems < 8) {
+                        tab.scannedPages.add(p);
+                    }
+                } catch (_) {}
+            }
+            updatePdfOcrStatusIndicator(tab);
+            if (tab.scannedPages.size > 0) {
+                autoRunPdfOcrForTab(tab, pdfDoc, priorityPage);
+            }
+        }
+
+        // Shared flattened renderer for Annotated PDF, Annotated PNG, and Print stage
+        async function renderFlattenedPdfPageCanvas(pdfDoc, tab, pageNum, targetScale = 2.0) {
+            const page = await pdfDoc.getPage(pageNum);
+            const rotation = tab?.rotation || 0;
+            const vp = page.getViewport({ scale: targetScale, rotation });
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(vp.width));
+            canvas.height = Math.max(1, Math.round(vp.height));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const cached = getLruCacheEntry(qbRenderedPageCache, makePageCacheKey(tab.pdfUrl, pageNum, targetScale, rotation, 1));
+            if (cached && cached.canvas && cached.canvas.width === canvas.width && cached.canvas.height === canvas.height) {
+                ctx.drawImage(cached.canvas, 0, 0);
+            } else {
+                await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            }
+
+            if (tab && Array.isArray(tab.annotations) && tab.annotations.some(a => a.pageNum === pageNum)) {
+                const annoCanvas = document.createElement('canvas');
+                annoCanvas.width = canvas.width;
+                annoCanvas.height = canvas.height;
+                drawPageAnnotations(annoCanvas, pageNum, targetScale, tab);
+                ctx.drawImage(annoCanvas, 0, 0);
+            }
+            return canvas;
+        }
+
+        // Lightweight offline-safe PDF 1.4 builder from flattened JPEG page canvases
+        function buildPdfBlobFromCanvases(canvases) {
+            const encoder = new TextEncoder();
+            const chunks = [];
+            let byteOffset = 0;
+            const offsets = [0];
+
+            const pushBytes = (bytes) => {
+                chunks.push(bytes);
+                byteOffset += bytes.length;
+            };
+            const pushStr = (str) => pushBytes(encoder.encode(str));
+            const startObj = (id) => {
+                offsets[id] = byteOffset;
+                pushStr(`${id} 0 obj\n`);
+            };
+
+            pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+
+            // Obj 1: Catalog, Obj 2: Pages
+            const n = canvases.length;
+            const pageObjIds = [];
+            for (let i = 0; i < n; i++) {
+                pageObjIds.push(3 + i * 3);
+            }
+
+            startObj(1);
+            pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+            startObj(2);
+            pushStr(`<< /Type /Pages /Kids [${pageObjIds.map(id => `${id} 0 R`).join(' ')}] /Count ${n} >>\nendobj\n`);
+
+            for (let i = 0; i < n; i++) {
+                const c = canvases[i];
+                const ptW = +(c.width * 72 / 144).toFixed(2);
+                const ptH = +(c.height * 72 / 144).toFixed(2);
+                const dataUrl = c.toDataURL('image/jpeg', 0.92);
+                const b64 = dataUrl.split(',')[1] || '';
+                const binStr = atob(b64);
+                const imgBytes = new Uint8Array(binStr.length);
+                for (let k = 0; k < binStr.length; k++) imgBytes[k] = binStr.charCodeAt(k);
+
+                const pageId = 3 + i * 3;
+                const imgId = pageId + 1;
+                const contentId = pageId + 2;
+                const contentStream = `q\n${ptW} 0 0 ${ptH} 0 0 cm\n/Im${i} Do\nQ\n`;
+
+                startObj(pageId);
+                pushStr(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`);
+
+                startObj(imgId);
+                pushStr(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+                pushBytes(imgBytes);
+                pushStr('\nendstream\nendobj\n');
+
+                startObj(contentId);
+                pushStr(`<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+            }
+
+            const xrefPos = byteOffset;
+            const totalObjs = 3 + n * 3;
+            pushStr(`xref\n0 ${totalObjs}\n0000000000 65535 f \n`);
+            for (let id = 1; id < totalObjs; id++) {
+                const offStr = String(offsets[id] || 0).padStart(10, '0');
+                pushStr(`${offStr} 00000 n \n`);
+            }
+            pushStr(`trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+            return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        window.downloadAnnotatedPdf = async function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            if (!pdfDoc) {
+                showToast('Wait for PDF to finish loading before exporting Annotated PDF.', 'info');
+                return;
+            }
+            const safeBase = (activeTab.title || 'Document').replace(/[^a-zA-Z0-9_\-]/g, '_');
+            showToast(`Preparing flattened Annotated PDF (${pdfDoc.numPages} page${pdfDoc.numPages === 1 ? '' : 's'})...`, 'info');
+
+            try {
+                let finalBlob = null;
+                try {
+                    await loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', 'PDFLib');
+                    if (window.PDFLib && typeof pdfDoc.getData === 'function') {
+                        const rawBytes = await pdfDoc.getData();
+                        const libDoc = await window.PDFLib.PDFDocument.load(rawBytes);
+                        const libPages = libDoc.getPages();
+                        const annos = activeTab.annotations || [];
+                        for (let p = 1; p <= libPages.length; p++) {
+                            const pageAnnos = annos.filter(a => a.pageNum === p);
+                            if (pageAnnos.length === 0) continue;
+                            const pdfPage = await pdfDoc.getPage(p);
+                            const renderScale = 2.0;
+                            const vp = pdfPage.getViewport({ scale: renderScale, rotation: activeTab.rotation || 0 });
+                            const annoCanvas = document.createElement('canvas');
+                            annoCanvas.width = Math.max(1, Math.round(vp.width));
+                            annoCanvas.height = Math.max(1, Math.round(vp.height));
+                            drawPageAnnotations(annoCanvas, p, renderScale, activeTab);
+                            const pngDataUrl = annoCanvas.toDataURL('image/png');
+                            const pngBytes = Uint8Array.from(atob(pngDataUrl.split(',')[1]), c => c.charCodeAt(0));
+                            const embeddedPng = await libDoc.embedPng(pngBytes);
+                            const libPage = libPages[p - 1];
+                            const { width, height } = libPage.getSize();
+                            libPage.drawImage(embeddedPng, { x: 0, y: 0, width, height });
+                        }
+                        const savedBytes = await libDoc.save();
+                        finalBlob = new Blob([savedBytes], { type: 'application/pdf' });
+                    }
+                } catch (libErr) {
+                    console.warn('PDFLib vector flatten fallback to JPEG PDF builder:', libErr);
+                }
+
+                if (!finalBlob) {
+                    const canvases = [];
+                    for (let p = 1; p <= pdfDoc.numPages; p++) {
+                        canvases.push(await renderFlattenedPdfPageCanvas(pdfDoc, activeTab, p, 1.8));
+                    }
+                    finalBlob = buildPdfBlobFromCanvases(canvases);
+                }
+
+                triggerBlobDownload(finalBlob, `${safeBase}_Annotated.pdf`);
+                showToast('Downloaded flattened Annotated PDF!', 'success');
+            } catch (err) {
+                console.error('Annotated PDF export failed:', err);
+                showToast('Failed to export Annotated PDF.', 'error');
+            }
+        };
+
+        window.downloadPdfOcrTextFile = async function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const safeBase = (activeTab.title || 'Document').replace(/[^a-zA-Z0-9_\-]/g, '_');
+
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            if (!pdfDoc) {
+                const cached = formatTabOcrDrawerText(activeTab);
+                if (!cached) {
+                    showToast('No extracted text available yet for this document.', 'info');
+                    return;
+                }
+                triggerBlobDownload(new Blob([cached], { type: 'text/plain;charset=utf-8' }), `${safeBase}_OCR.txt`);
+                showToast('Downloaded OCR text (.txt)!', 'success');
+                return;
+            }
+
+            showToast(`Collecting text across ${pdfDoc.numPages} page${pdfDoc.numPages === 1 ? '' : 's'}...`, 'info');
+            const outSections = [];
+            for (let p = 1; p <= pdfDoc.numPages; p++) {
+                let pageText = activeTab.ocrByPage?.[p]?.text || '';
+                if (!pageText) {
+                    try {
+                        const page = await pdfDoc.getPage(p);
+                        const tc = await page.getTextContent();
+                        const nativeText = cleanPdfText((tc?.items || []).map(i => i.str || '').join(' '));
+                        if (nativeText.length >= 120) {
+                            pageText = nativeText;
+                        } else {
+                            const rec = await recognizePdfPageWithTesseract(pdfDoc, p, activeTab.rotation || 0);
+                            if (!activeTab.ocrByPage) activeTab.ocrByPage = {};
+                            activeTab.ocrByPage[p] = rec;
+                            injectOcrTextLayerForPage(p, rec);
+                            updatePdfOcrStatusIndicator(activeTab);
+                            pageText = rec.text || nativeText;
+                        }
+                    } catch (err) {
+                        console.warn(`OCR txt extraction skipped page ${p}:`, err);
+                    }
+                }
+                outSections.push(`=== Page ${p} ===\n${pageText || '(No text detected)'}`);
+            }
+
+            const finalText = outSections.join('\n\n');
+            triggerBlobDownload(new Blob([finalText], { type: 'text/plain;charset=utf-8' }), `${safeBase}_OCR.txt`);
+            showToast('Downloaded OCR text (.txt)!', 'success');
+        };
+
+        // Print PDF with annotations preserved
+        window.printViewerDoc = async function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const printStage = document.getElementById('qbPrintStage');
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+
+            if (!printStage || !pdfDoc) {
+                window.print();
+                return;
+            }
+
+            showToast(`Preparing ${pdfDoc.numPages} page${pdfDoc.numPages === 1 ? '' : 's'} for printing...`, 'info');
+            try {
+                printStage.innerHTML = '';
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    const c = await renderFlattenedPdfPageCanvas(pdfDoc, activeTab, p, 2.0);
+                    const holder = document.createElement('div');
+                    holder.className = 'qb-print-page';
+                    const img = document.createElement('img');
+                    img.src = c.toDataURL('image/png');
+                    img.alt = `${activeTab.title} Page ${p}`;
+                    holder.appendChild(img);
+                    printStage.appendChild(holder);
+                }
+                document.body.classList.add('qb-printing-doc');
+                const cleanup = () => {
+                    document.body.classList.remove('qb-printing-doc');
+                    printStage.innerHTML = '';
+                };
+                window.addEventListener('afterprint', cleanup, { once: true });
+                requestAnimationFrame(() => {
+                    window.print();
+                    setTimeout(cleanup, 1500);
+                });
+            } catch (err) {
+                console.error('Print preparation failed:', err);
+                document.body.classList.remove('qb-printing-doc');
+                showToast('Could not prepare pages for printing.', 'error');
+            }
+        };
+
+        // Page Bookmarks (persisted in localStorage per document)
+        const QB_BOOKMARKS_KEY = 'qb_pdf_bookmarks_v1';
+        const QB_RESUME_KEY = 'qb_reading_progress_v1';
+
+        function readStorageJsonMap(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function writeStorageJsonMap(key, map) {
+            try {
+                localStorage.setItem(key, JSON.stringify(map));
+            } catch (_) {}
+        }
+
+        function getTabBookmarks(tabId) {
+            if (!tabId) return [];
+            const all = readStorageJsonMap(QB_BOOKMARKS_KEY);
+            const list = all[tabId];
+            return Array.isArray(list) ? list.filter(n => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
+        }
+
+        window.updateCurrentPageBookmarkButton = function(tab = openViewerTabs[activeViewerTabIndex]) {
+            const btn = document.getElementById('qbBookmarkPageBtn');
+            const icon = document.getElementById('qbBookmarkPageIcon');
+            if (!btn || !icon || !tab) return;
+            const list = getTabBookmarks(tab.id);
+            const curPage = tab.currentPage || 1;
+            const isMarked = list.includes(curPage);
+            btn.classList.toggle('bookmarked', isMarked);
+            icon.className = isMarked ? 'fas fa-bookmark' : 'far fa-bookmark';
+        };
+
+        window.renderBookmarksUi = function(tab = openViewerTabs[activeViewerTabIndex]) {
+            if (!tab) return;
+            const list = getTabBookmarks(tab.id);
+            updateCurrentPageBookmarkButton(tab);
+
+            const countEl = document.getElementById('qbBookmarkCountBadge');
+            if (countEl) {
+                countEl.textContent = String(list.length);
+                countEl.classList.toggle('visible', list.length > 0);
+            }
+
+            const menu = document.getElementById('qbBookmarksMenu');
+            if (menu) {
+                if (list.length === 0) {
+                    menu.innerHTML = `<div style="padding:0.45rem 0.65rem; font-size:0.78rem; color:var(--text-muted);">No bookmarks yet. Press <strong>B</strong> or click <i class="far fa-bookmark"></i> to bookmark a page.</div>`;
+                } else {
+                    menu.innerHTML = list.map(p => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.35rem;">
+                            <button type="button" onclick="jumpToPdfPage(${p}); document.getElementById('qbBookmarksMenu')?.classList.remove('active');" style="flex:1;">
+                                <i class="fas fa-bookmark" style="color:#f59e0b;"></i> Page ${p}
+                            </button>
+                            <button type="button" onclick="event.stopPropagation(); removePageBookmark(${p});" title="Remove bookmark" style="width:auto; padding:0.35rem 0.5rem; color:#ef4444;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            document.querySelectorAll('#qbMainCanvasWrapper .qb-page-container').forEach(el => {
+                const p = parseInt(el.dataset.pageNum, 10);
+                const existing = el.querySelector('.qb-page-bookmark-tag');
+                const marked = list.includes(p);
+                if (marked && !existing) {
+                    const tag = document.createElement('div');
+                    tag.className = 'qb-page-bookmark-tag';
+                    tag.innerHTML = '<i class="fas fa-bookmark"></i> Bookmarked';
+                    el.appendChild(tag);
+                } else if (!marked && existing) {
+                    existing.remove();
+                }
+            });
+        };
+
+        window.toggleCurrentPageBookmark = function() {
+            const tab = openViewerTabs[activeViewerTabIndex];
+            if (!tab) return;
+            const curPage = Math.max(1, tab.currentPage || 1);
+            const all = readStorageJsonMap(QB_BOOKMARKS_KEY);
+            const list = getTabBookmarks(tab.id);
+            const idx = list.indexOf(curPage);
+            if (idx >= 0) {
+                list.splice(idx, 1);
+                showToast(`Removed bookmark from Page ${curPage}`, 'info');
+            } else {
+                list.push(curPage);
+                list.sort((a, b) => a - b);
+                showToast(`Bookmarked Page ${curPage}!`, 'success');
+            }
+            all[tab.id] = list;
+            writeStorageJsonMap(QB_BOOKMARKS_KEY, all);
+            renderBookmarksUi(tab);
+        };
+
+        window.removePageBookmark = function(pageNum) {
+            const tab = openViewerTabs[activeViewerTabIndex];
+            if (!tab) return;
+            const all = readStorageJsonMap(QB_BOOKMARKS_KEY);
+            all[tab.id] = getTabBookmarks(tab.id).filter(p => p !== pageNum);
+            writeStorageJsonMap(QB_BOOKMARKS_KEY, all);
+            renderBookmarksUi(tab);
+        };
+
+        window.jumpToPdfPage = function(pageNum) {
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+            const p = Math.max(1, Math.min(activeTab.totalPages || 1, pageNum));
+            activeTab.currentPage = p;
+            document.getElementById('qbCurrentPageNum').innerText = p;
+            const presCur = document.getElementById('qbPresentCurPage');
+            if (presCur) presCur.innerText = p;
+            updateCurrentPageBookmarkButton(activeTab);
+
+            const targetContainer = document.querySelector(`#qbMainCanvasWrapper .qb-page-container[data-page-num="${p}"]`);
+            if (targetContainer) {
+                targetContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                if (activeVirtualState) scheduleVirtualizedRender(activeVirtualState);
+            }
+        };
+
+        // Reading Progress / "Resume Where You Left Off"
+        let saveProgressTimer = null;
+        window.saveReadingProgressForTab = function(tab) {
+            if (!tab || !tab.id) return;
+            clearTimeout(saveProgressTimer);
+            saveProgressTimer = setTimeout(() => {
+                const all = readStorageJsonMap(QB_RESUME_KEY);
+                all[tab.id] = {
+                    tabId: tab.id,
+                    title: tab.title || '',
+                    pageNum: tab.currentPage || 1,
+                    totalPages: tab.totalPages || 1,
+                    yRatio: tab.scrollAnchor?.yRatio || 0,
+                    xRatio: tab.scrollAnchor?.xRatio || 0,
+                    zoom: tab.zoom || 2.0,
+                    updatedAt: Date.now()
+                };
+                // Keep at most 40 recent entries
+                const entries = Object.values(all).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 40);
+                const pruned = {};
+                entries.forEach(item => { pruned[item.tabId] = item; });
+                writeStorageJsonMap(QB_RESUME_KEY, pruned);
+            }, 220);
+        };
+
+        window.dismissResumeBanner = function() {
+            const banner = document.getElementById('qbResumeBanner');
+            if (banner) banner.classList.remove('active');
+        };
+
+        window.checkAndShowResumeBanner = function(tab) {
+            const banner = document.getElementById('qbResumeBanner');
+            const textEl = document.getElementById('qbResumeBannerText');
+            if (!banner || !textEl || !tab) return;
+            const saved = readStorageJsonMap(QB_RESUME_KEY)[tab.id];
+            if (!saved || (saved.pageNum <= 1 && (saved.yRatio || 0) <= 0.15) || (tab.totalPages || 1) < 1) {
+                banner.classList.remove('active');
+                return;
+            }
+            const pct = Math.min(100, Math.max(1, Math.round(((saved.pageNum - 1 + (saved.yRatio || 0)) / Math.max(1, tab.totalPages || 1)) * 100)));
+            textEl.textContent = `Resume Page ${saved.pageNum} (${pct}%)`;
+            banner.dataset.resumeTabId = tab.id;
+            banner.classList.add('active');
+        };
+
+        window.resumeSavedReadingPosition = function() {
+            const tab = openViewerTabs[activeViewerTabIndex];
+            if (!tab) return;
+            const saved = readStorageJsonMap(QB_RESUME_KEY)[tab.id];
+            dismissResumeBanner();
+            if (!saved) return;
+            tab.scrollAnchor = {
+                pageNum: Math.max(1, Math.min(tab.totalPages || 1, saved.pageNum || 1)),
+                yRatio: saved.yRatio || 0,
+                xRatio: saved.xRatio || 0
+            };
+            restoreViewerScrollAnchor(tab);
+            if (activeVirtualState) scheduleVirtualizedRender(activeVirtualState);
+            showToast(`Resumed at Page ${tab.scrollAnchor.pageNum}`, 'success');
+        };
+
+        // Presentation Mode & Floating Quick Actions Menu
+        window.togglePresentationMode = function(explicitState) {
+            const viewer = document.getElementById('fullBrowserViewer');
+            if (!viewer) return;
+            const nextState = explicitState !== undefined ? explicitState : !viewer.classList.contains('qb-presentation-mode');
+            viewer.classList.toggle('qb-presentation-mode', nextState);
+            if (nextState) {
+                if (!document.fullscreenElement && viewer.requestFullscreen) {
+                    viewer.requestFullscreen().catch(() => {});
+                }
+                const activeTab = openViewerTabs[activeViewerTabIndex];
+                if (activeTab) {
+                    const cur = document.getElementById('qbPresentCurPage');
+                    const tot = document.getElementById('qbPresentTotalPages');
+                    if (cur) cur.innerText = activeTab.currentPage || 1;
+                    if (tot) tot.innerText = activeTab.totalPages || 1;
+                }
+                showToast('Presentation Mode active — press Esc or Exit to leave.', 'info');
+            } else if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        };
+
+        window.toggleQuickActionsMenu = function(event) {
+            if (event) event.stopPropagation();
+            const menu = document.getElementById('qbViewerQuickActionsMenu');
+            const fab = document.getElementById('qbViewerQuickFab');
+            if (!menu) return;
+            const opening = !menu.classList.contains('active');
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            menu.classList.toggle('active', opening);
+            if (fab) fab.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        };
+
+        window.closeQuickActionsMenu = function() {
+            const menu = document.getElementById('qbViewerQuickActionsMenu');
+            const fab = document.getElementById('qbViewerQuickFab');
+            if (menu) menu.classList.remove('active');
+            if (fab) fab.setAttribute('aria-expanded', 'false');
+        };
+
+        // Split View Sync Scroll & Resizable Divider Controller
+        let isSplitSyncScroll = false;
+        let splitSyncGuard = null;
+
+        window.toggleSplitSyncScroll = function(explicitState) {
+            isSplitSyncScroll = explicitState !== undefined ? explicitState : !isSplitSyncScroll;
+            const btn = document.getElementById('qbSplitSyncBtn');
+            if (btn) btn.classList.toggle('active', isSplitSyncScroll);
+            showToast(isSplitSyncScroll ? 'Split View scroll synced.' : 'Split View scroll unlinked.', 'info');
+        };
+
+        function syncScrollerProportionally(sourceEl, targetEl, sourceKey) {
+            if (!isSplitViewActive || !isSplitSyncScroll || !sourceEl || !targetEl) return;
+            if (splitSyncGuard && splitSyncGuard !== sourceKey) return;
+            splitSyncGuard = sourceKey;
+            const srcMax = Math.max(1, sourceEl.scrollHeight - sourceEl.clientHeight);
+            const tgtMax = Math.max(0, targetEl.scrollHeight - targetEl.clientHeight);
+            const ratio = Math.max(0, Math.min(1, sourceEl.scrollTop / srcMax));
+            targetEl.scrollTop = Math.round(ratio * tgtMax);
+            requestAnimationFrame(() => {
+                splitSyncGuard = null;
+            });
+        }
+
+        (function initSplitResizerAndSync() {
+            const workspace = document.getElementById('qbViewerWorkspace');
+            const mainPane = document.getElementById('qbMainPane');
+            const secPane = document.getElementById('qbSecondaryPane');
+            const resizer = document.getElementById('qbSplitResizer');
+            const mainScrollerEl = document.getElementById('qbMainDocScroller');
+            const secScroller = document.getElementById('qbSecondaryDocScroller');
+
+            if (secScroller && mainScrollerEl) {
+                mainScrollerEl.addEventListener('scroll', () => syncScrollerProportionally(mainScrollerEl, secScroller, 'main'), { passive: true });
+                secScroller.addEventListener('scroll', () => syncScrollerProportionally(secScroller, mainScrollerEl, 'sec'), { passive: true });
+            }
+
+            if (!workspace || !mainPane || !secPane || !resizer) return;
+            let dragging = false;
+
+            const applySplitRatio = (clientX, clientY) => {
+                const rect = workspace.getBoundingClientRect();
+                const isStackedMobile = window.matchMedia('(max-width: 768px)').matches;
+                const pct = isStackedMobile
+                    ? ((clientY - rect.top) / Math.max(1, rect.height)) * 100
+                    : ((clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                const clamped = Math.max(22, Math.min(78, pct));
+                mainPane.style.flex = `0 0 ${clamped.toFixed(2)}%`;
+                secPane.style.flex = `1 1 ${(100 - clamped).toFixed(2)}%`;
+            };
+
+            const endDrag = () => {
+                if (!dragging) return;
+                dragging = false;
+                resizer.classList.remove('dragging');
+                document.querySelectorAll('iframe').forEach(fr => { fr.style.pointerEvents = ''; });
+            };
+
+            resizer.addEventListener('mousedown', (e) => {
+                dragging = true;
+                resizer.classList.add('dragging');
+                document.querySelectorAll('iframe').forEach(fr => { fr.style.pointerEvents = 'none'; });
+                e.preventDefault();
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (dragging) applySplitRatio(e.clientX, e.clientY);
+            });
+            window.addEventListener('mouseup', endDrag);
+
+            resizer.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                dragging = true;
+                resizer.classList.add('dragging');
+                document.querySelectorAll('iframe').forEach(fr => { fr.style.pointerEvents = 'none'; });
+                e.preventDefault();
+            }, { passive: false });
+            window.addEventListener('touchmove', (e) => {
+                if (dragging && e.touches.length === 1) {
+                    applySplitRatio(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', endDrag);
+
+            resizer.addEventListener('dblclick', () => {
+                mainPane.style.flex = '1 1 50%';
+                secPane.style.flex = '1 1 50%';
+            });
+        })();
+
+        // =========================================================
+        // HIGH-DPI PDF ANNOTATION RENDERING & EXPORT
+        // =========================================================
+        function exportAnnotatedPageFallbackPng(pdfCanvas, annoCanvas, filename) {
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = pdfCanvas.width;
+            exportCanvas.height = pdfCanvas.height;
+            const ctx = exportCanvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            ctx.drawImage(pdfCanvas, 0, 0);
+            if (annoCanvas) ctx.drawImage(annoCanvas, 0, 0);
+            exportCanvas.toBlob(blob => {
+                if (blob) triggerBlobDownload(blob, filename);
+            }, 'image/png', 1.0);
+        }
+
+        window.exportAnnotatedCanvasImage = async function() {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
+            const activeTab = openViewerTabs[activeViewerTabIndex];
+            if (!activeTab) return;
+
+            const pdfDoc = loadedPdfDocs[activeTab.pdfUrl];
+            const safeBase = (activeTab.title || 'Document').replace(/[^a-zA-Z0-9_\-]/g, '_');
+
+            if (pdfDoc) {
+                showToast('Rendering annotated PNG pages...', 'info');
+                for (let p = 1; p <= pdfDoc.numPages; p++) {
+                    const flatCanvas = await renderFlattenedPdfPageCanvas(pdfDoc, activeTab, p, 2.0);
+                    await new Promise(resolve => {
+                        flatCanvas.toBlob(blob => {
+                            if (blob) triggerBlobDownload(blob, `${safeBase}_Page${p}_Annotated.png`);
+                            resolve();
+                        }, 'image/png', 1.0);
+                    });
+                }
+                showToast('Exported annotated question image successfully!', 'success');
+                return;
+            }
 
             const pageContainers = document.querySelectorAll('#qbMainCanvasWrapper .qb-page-container');
             if (pageContainers.length === 0) {
@@ -13055,30 +14309,7 @@
                     }
                     return;
                 }
-
-                const exportCanvas = document.createElement('canvas');
-                exportCanvas.width = pdfCanvas.width;
-                exportCanvas.height = pdfCanvas.height;
-                const ctx = exportCanvas.getContext('2d');
-
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-                ctx.drawImage(pdfCanvas, 0, 0);
-
-                if (annoCanvas) {
-                    ctx.drawImage(annoCanvas, 0, 0);
-                }
-
-                exportCanvas.toBlob(blob => {
-                    const blobUrl = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = blobUrl;
-                    link.download = `${activeTab.title.replace(/[^a-zA-Z0-9_\-]/g, '_')}_Page${idx + 1}_Annotated.png`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
-                }, 'image/png', 1.0);
+                exportAnnotatedPageFallbackPng(pdfCanvas, annoCanvas, `${safeBase}_Page${idx + 1}_Annotated.png`);
             });
 
             showToast('Exported annotated question image successfully!', 'success');
@@ -13105,7 +14336,86 @@
         let viewerPinchState = null;
         let viewerScrollRaf = null;
 
+        function attachScrollerPinchHandler(scrollerEl, getWrapperEl, shouldTriggerRender) {
+            if (!scrollerEl || scrollerEl._pinchBound) return;
+            scrollerEl._pinchBound = true;
+            let state = null;
+
+            scrollerEl.addEventListener('touchstart', function(event) {
+                if (event.touches.length !== 2) return;
+                const activeTab = openViewerTabs[activeViewerTabIndex];
+                if (!activeTab) return;
+                const wrapper = getWrapperEl();
+                const wRect = wrapper ? wrapper.getBoundingClientRect() : scrollerEl.getBoundingClientRect();
+                const midX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+                const midY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+                if (wrapper && wRect.width > 0 && wRect.height > 0) {
+                    const ox = Math.max(0, Math.min(100, ((midX - wRect.left) / wRect.width) * 100));
+                    const oy = Math.max(0, Math.min(100, ((midY - wRect.top) / wRect.height) * 100));
+                    wrapper.style.transformOrigin = `${ox.toFixed(1)}% ${oy.toFixed(1)}%`;
+                }
+                state = {
+                    startDistance: getTouchDistance(event.touches),
+                    startZoom: activeTab.zoom,
+                    changed: false
+                };
+                viewerPinchState = state;
+            }, { passive: false });
+
+            scrollerEl.addEventListener('touchmove', function(event) {
+                if (!state || event.touches.length !== 2) return;
+                event.preventDefault();
+                const activeTab = openViewerTabs[activeViewerTabIndex];
+                if (!activeTab) return;
+
+                const zoomFactor = getTouchDistance(event.touches) / Math.max(10, state.startDistance);
+                const nextZoom = Math.max(0.4, Math.min(4.0, state.startZoom * zoomFactor));
+                if (Math.abs(nextZoom - activeTab.zoom) < 0.01) return;
+
+                activeTab.zoom = nextZoom;
+                state.changed = true;
+                document.getElementById('qbZoomLevelDisplay').innerText = `${Math.round(nextZoom * 100)}%`;
+                const wrapper = getWrapperEl();
+                if (wrapper) {
+                    wrapper.style.willChange = 'transform';
+                    wrapper.style.transform = `scale(${nextZoom / state.startZoom})`;
+                }
+            }, { passive: false });
+
+            const finish = (shouldRender) => {
+                const wrapper = getWrapperEl();
+                if (wrapper) {
+                    wrapper.style.transform = '';
+                    wrapper.style.transformOrigin = '';
+                    wrapper.style.willChange = '';
+                }
+                if (shouldRender && shouldTriggerRender) {
+                    const activeTab = openViewerTabs[activeViewerTabIndex];
+                    if (activeTab) captureViewerScrollAnchor(activeTab);
+                    renderActiveTabDocument();
+                }
+            };
+
+            scrollerEl.addEventListener('touchend', function(event) {
+                if (!state || event.touches.length >= 2) return;
+                const changed = state.changed;
+                state = null;
+                viewerPinchState = null;
+                finish(changed);
+            }, { passive: false });
+
+            scrollerEl.addEventListener('touchcancel', function() {
+                const changed = state?.changed;
+                state = null;
+                viewerPinchState = null;
+                finish(changed);
+            }, { passive: false });
+        }
+
         mainDocScroller.addEventListener('scroll', function() {
+            if (activeVirtualState) {
+                scheduleVirtualizedRender(activeVirtualState);
+            }
             if (isRestoringViewerScroll || viewerScrollRaf !== null) return;
             viewerScrollRaf = requestAnimationFrame(() => {
                 viewerScrollRaf = null;
@@ -13127,6 +14437,7 @@
             const wrapper = document.getElementById('qbMainCanvasWrapper');
             if (wrapper) {
                 wrapper.style.transform = '';
+                wrapper.style.transformOrigin = '';
                 wrapper.style.willChange = '';
             }
             if (shouldRender) {
@@ -13135,50 +14446,10 @@
                 renderActiveTabDocument();
             }
         }
+        void finishPinchZoom;
 
-        mainDocScroller.addEventListener('touchstart', function(event) {
-            if (event.touches.length !== 2) return;
-            const activeTab = openViewerTabs[activeViewerTabIndex];
-            if (!activeTab) return;
-            viewerPinchState = {
-                startDistance: getTouchDistance(event.touches),
-                startZoom: activeTab.zoom,
-                changed: false
-            };
-        }, { passive: false });
-
-        mainDocScroller.addEventListener('touchmove', function(event) {
-            if (!viewerPinchState || event.touches.length !== 2) return;
-            event.preventDefault();
-            const activeTab = openViewerTabs[activeViewerTabIndex];
-            if (!activeTab) return;
-
-            const zoomFactor = getTouchDistance(event.touches) / viewerPinchState.startDistance;
-            const nextZoom = Math.max(0.4, Math.min(4.0, viewerPinchState.startZoom * zoomFactor));
-            if (Math.abs(nextZoom - activeTab.zoom) < 0.01) return;
-
-            activeTab.zoom = nextZoom;
-            viewerPinchState.changed = true;
-            document.getElementById('qbZoomLevelDisplay').innerText = `${Math.round(nextZoom * 100)}%`;
-            const wrapper = document.getElementById('qbMainCanvasWrapper');
-            if (wrapper) {
-                wrapper.style.willChange = 'transform';
-                wrapper.style.transform = `scale(${nextZoom / viewerPinchState.startZoom})`;
-            }
-        }, { passive: false });
-
-        mainDocScroller.addEventListener('touchend', function(event) {
-            if (!viewerPinchState || event.touches.length >= 2) return;
-            const shouldRender = viewerPinchState.changed;
-            viewerPinchState = null;
-            finishPinchZoom(shouldRender);
-        }, { passive: false });
-
-        mainDocScroller.addEventListener('touchcancel', function() {
-            const shouldRender = viewerPinchState?.changed;
-            viewerPinchState = null;
-            finishPinchZoom(shouldRender);
-        }, { passive: false });
+        attachScrollerPinchHandler(mainDocScroller, () => document.getElementById('qbMainCanvasWrapper'), true);
+        attachScrollerPinchHandler(document.getElementById('qbSecondaryDocScroller'), () => document.getElementById('qbSecondaryCanvasWrapper'), false);
 
         window.fitViewerDocWidth = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
@@ -13199,27 +14470,13 @@
         window.prevDocPage = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab || activeTab.currentPage <= 1) return;
-            activeTab.currentPage--;
-            document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
-            const targetContainer = document.querySelector(`.qb-page-container[data-page-num="${activeTab.currentPage}"]`);
-            if (targetContainer) {
-                const topAnchorRatio = Math.min(0.5, (mainDocScroller.clientHeight * 0.25) / Math.max(1, targetContainer.offsetHeight));
-                activeTab.scrollAnchor = { pageNum: activeTab.currentPage, yRatio: topAnchorRatio, xRatio: activeTab.scrollAnchor?.xRatio || 0 };
-                targetContainer.scrollIntoView({ behavior: 'smooth' });
-            }
+            jumpToPdfPage(activeTab.currentPage - 1);
         };
 
         window.nextDocPage = function() {
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab || activeTab.currentPage >= activeTab.totalPages) return;
-            activeTab.currentPage++;
-            document.getElementById('qbCurrentPageNum').innerText = activeTab.currentPage;
-            const targetContainer = document.querySelector(`.qb-page-container[data-page-num="${activeTab.currentPage}"]`);
-            if (targetContainer) {
-                const topAnchorRatio = Math.min(0.5, (mainDocScroller.clientHeight * 0.25) / Math.max(1, targetContainer.offsetHeight));
-                activeTab.scrollAnchor = { pageNum: activeTab.currentPage, yRatio: topAnchorRatio, xRatio: activeTab.scrollAnchor?.xRatio || 0 };
-                targetContainer.scrollIntoView({ behavior: 'smooth' });
-            }
+            jumpToPdfPage(activeTab.currentPage + 1);
         };
 
         window.toggleViewerFullscreen = function() {
@@ -13236,11 +14493,12 @@
             }
         };
 
-        // Also restore close button if user exits fullscreen via Escape key
+        // Also restore close button and exit Presentation Mode when user exits fullscreen via Esc
         document.addEventListener('fullscreenchange', () => {
             if (!document.fullscreenElement) {
                 const viewer = document.getElementById('fullBrowserViewer');
                 if (viewer) {
+                    viewer.classList.remove('qb-presentation-mode');
                     const closeBtn = viewer.querySelector('.qb-close-studio-btn');
                     if (closeBtn) closeBtn.style.display = '';
                     const icon = document.getElementById('qbFullscreenIcon');
@@ -13262,9 +14520,13 @@
             if (!e.target.closest('.qb-download-dropdown-wrapper, .qb-pdf-ocr-dropdown-wrapper')) {
                 document.querySelectorAll('.qb-download-menu').forEach(menu => menu.classList.remove('active'));
             }
+            if (!e.target.closest('#qbViewerQuickActions')) {
+                closeQuickActionsMenu();
+            }
         });
 
         window.downloadCurrentTabPaper = function(isSolution = false) {
+            document.querySelectorAll('.qb-download-menu').forEach(m => m.classList.remove('active'));
             const activeTab = openViewerTabs[activeViewerTabIndex];
             if (!activeTab) return;
             const url = isSolution ? (activeTab.solPdf || activeTab.pdfUrl) : activeTab.pdfUrl;
@@ -13274,10 +14536,20 @@
 
         window.toggleSplitViewMode = function(explicitState) {
             isSplitViewActive = explicitState !== undefined ? explicitState : !isSplitViewActive;
+            const workspace = document.getElementById('qbViewerWorkspace');
+            const mainPane = document.getElementById('qbMainPane');
             const secPane = document.getElementById('qbSecondaryPane');
             const splitBtn = document.getElementById('qbSplitViewToggle');
 
+            if (workspace) workspace.classList.toggle('qb-split-open', isSplitViewActive);
             if (secPane) secPane.style.display = isSplitViewActive ? 'flex' : 'none';
+            if (!isSplitViewActive && mainPane && secPane) {
+                mainPane.style.flex = '';
+                secPane.style.flex = '';
+            } else if (isSplitViewActive && mainPane && secPane && !mainPane.style.flex) {
+                mainPane.style.flex = '1 1 50%';
+                secPane.style.flex = '1 1 50%';
+            }
             if (splitBtn) splitBtn.classList.toggle('active', isSplitViewActive);
 
             if (isSplitViewActive && openViewerTabs.length > 1) {
@@ -13562,6 +14834,10 @@
                         m.classList.remove('active');
                         closedInlineMenu = true;
                     });
+                    if (document.getElementById('qbViewerQuickActionsMenu')?.classList.contains('active')) {
+                        closeQuickActionsMenu();
+                        closedInlineMenu = true;
+                    }
                     const speedDialContainer = document.getElementById('fabSpeedDialContainer');
                     if (speedDialContainer && speedDialContainer.classList.contains('active')) {
                         speedDialContainer.classList.remove('active');
@@ -13588,6 +14864,10 @@
 
                     if (viewerOpen && !document.fullscreenElement) {
                         e.preventDefault();
+                        if (viewer && viewer.classList.contains('qb-presentation-mode')) {
+                            togglePresentationMode(false);
+                            return;
+                        }
                         const ocrDrawer = document.getElementById('qbPdfOcrDrawer');
                         if (ocrDrawer && ocrDrawer.classList.contains('active')) {
                             closePdfOcrDrawer();
@@ -13723,6 +15003,7 @@
                         if (key === '=' || key === '+') { e.preventDefault(); zoomViewerDoc(0.15); return; }
                         if (key === '-') { e.preventDefault(); zoomViewerDoc(-0.15); return; }
                         if (key === '0') { e.preventDefault(); fitViewerDocWidth(); return; }
+                        if (lower === 'p') { e.preventDefault(); printViewerDoc(); return; }
                     }
 
                     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -13740,6 +15021,9 @@
                         if (key === '0') { e.preventDefault(); fitViewerDocWidth(); return; }
                         if (lower === 'r') { e.preventDefault(); rotateViewerDoc(); return; }
                         if (lower === 'f') { e.preventDefault(); toggleViewerFullscreen(); return; }
+                        if (lower === 'm') { e.preventDefault(); togglePresentationMode(); return; }
+                        if (lower === 'b') { e.preventDefault(); toggleCurrentPageBookmark(); return; }
+                        if (lower === 'p') { e.preventDefault(); printViewerDoc(); return; }
                         if (lower === 'v') { e.preventDefault(); toggleSplitViewMode(); return; }
                         if (lower === 'o') { e.preventDefault(); openPdfOcrDrawerFromCache(); return; }
                         if (key === '[' && openViewerTabs.length > 1) {
@@ -17553,7 +18837,16 @@
                 </div>
             </div>
         </div>
+
+        <!-- Presentation Mode Floating Navigation HUD -->
+        <div class="qb-presentation-hud" id="qbPresentationHud">
+            <button type="button" onclick="prevDocPage()"><i class="fas fa-chevron-left"></i> Prev</button>
+            <span>Page <strong id="qbPresentCurPage">1</strong> / <strong id="qbPresentTotalPages">1</strong></span>
+            <button type="button" onclick="nextDocPage()">Next <i class="fas fa-chevron-right"></i></button>
+            <button type="button" onclick="togglePresentationMode(false)"><i class="fas fa-compress"></i> Exit (Esc)</button>
+        </div>
     </div>
+    <div id="qbPrintStage" aria-hidden="true"></div>
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav" id="mobileBottomNav">
