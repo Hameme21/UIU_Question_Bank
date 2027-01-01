@@ -21577,9 +21577,17 @@
             };
 
             window.addEventListener('resize', () => window.updateNavbarGlidePills(true), { passive: true });
+            if (typeof ResizeObserver !== 'undefined') {
+                const navEl = document.getElementById('navLinks');
+                const actionsEl = document.querySelector('.topbar-actions');
+                const navRO = new ResizeObserver(() => window.updateNavbarGlidePills(true));
+                if (navEl) navRO.observe(navEl);
+                if (actionsEl) navRO.observe(actionsEl);
+            }
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(() => window.updateNavbarGlidePills(true));
             }
+            window.addEventListener('load', () => window.updateNavbarGlidePills(true), { once: true });
             window.updateNavbarGlidePills(true);
 
             // Magnetic pull physics on Upload Questions buttons
