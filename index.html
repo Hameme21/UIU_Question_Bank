@@ -2608,7 +2608,7 @@
             border-radius: var(--radius-md);
             overflow: hidden;
             box-shadow: var(--shadow-sm);
-            transition: var(--transition);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .qb-section-wrapper:hover {
@@ -2758,15 +2758,9 @@
         }
 
         .qb-section-body {
-            padding: 1.25rem;
-            border-top: 1px solid var(--border);
-            background: var(--bg);
-            animation: qbFadeIn 0.2s ease-out;
-        }
-
-        @keyframes qbFadeIn {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
+            padding: 0;
+            border-top: 0;
+            background: transparent;
         }
 
         .qb-accordion-master-toolbar {
@@ -3030,7 +3024,12 @@
             display: none;
         }
 
-        .qb-exam-solutions[open] > summary .fa-chevron-right {
+        .qb-exam-solutions > summary .fa-chevron-right {
+            transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .qb-exam-solutions.is-panel-open > summary .fa-chevron-right,
+        .qb-exam-solutions[open]:not(.is-panel-closing) > summary .fa-chevron-right {
             transform: rotate(90deg);
         }
 
@@ -5249,45 +5248,58 @@
         }
 
         /* =========================================================
-           4. ORIGIN-AWARE QUESTION GROUP EXPANSION
+           4. ORIGIN-AWARE QUESTION GROUP EXPANSION (ZERO-FLICKER GRID)
            ========================================================= */
         .qb-section-body,
         .qb-exam-solutions > .qb-solutions-panel {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
             transform-origin: var(--qb-menu-origin-x, 28px) 0%;
-            will-change: max-height, opacity, transform;
+            transform: scale(0.975) translate3d(0, -4px, 0);
+            visibility: hidden;
+            pointer-events: none;
+            will-change: grid-template-rows, opacity, transform;
+            transition:
+                grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 300ms;
         }
 
-        .qb-section-body.is-origin-animating,
-        .qb-exam-solutions > .qb-solutions-panel.is-origin-animating {
+        .qb-section-body.is-expanded,
+        .qb-exam-solutions > .qb-solutions-panel.is-expanded {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transform: scale(1) translate3d(0, 0, 0);
+            visibility: visible;
+            pointer-events: auto;
+            transition:
+                grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                visibility 0s linear 0s;
+        }
+
+        .qb-section-body-inner,
+        .qb-solutions-panel-inner {
+            min-height: 0;
             overflow: hidden;
-            animation: none;
-            transition: max-height 320ms cubic-bezier(0.23, 1, 0.32, 1),
-                        opacity 240ms cubic-bezier(0.23, 1, 0.32, 1),
-                        transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+            padding: 0;
+            border: 0;
         }
 
-        .qb-exam-solutions > .qb-solutions-panel > .qb-box-grid,
-        .qb-exam-solutions > .qb-solutions-panel > p {
+        .qb-section-content {
+            padding: 1.25rem;
+            background: var(--bg);
+            box-shadow: inset 0 1px 0 var(--border);
+        }
+
+        .qb-solutions-content > .qb-box-grid,
+        .qb-solutions-content > p {
             margin: 0;
             padding: 1rem;
-            border-top: 1px solid var(--border);
-        }
-
-        @keyframes qbOriginCardIn {
-            from {
-                opacity: 0;
-                transform: translate3d(0, -6px, 0) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
-            }
-        }
-
-        .qb-section-body.is-origin-opening .qb-question-box,
-        .qb-solutions-panel.is-origin-opening .qb-question-box {
-            transform-origin: var(--qb-menu-origin-x, 50%) 0%;
-            animation: qbOriginCardIn 280ms cubic-bezier(0.23, 1, 0.32, 1) var(--qb-box-delay, 0ms) both;
+            box-shadow: inset 0 1px 0 var(--border);
         }
 
         /* =========================================================
@@ -5512,8 +5524,8 @@
         @media (prefers-reduced-motion: reduce) {
             .qb-skeleton-shimmer,
             .qb-handoff-enter,
-            .qb-section-body.is-origin-opening .qb-question-box,
-            .qb-solutions-panel.is-origin-opening .qb-question-box,
+            .qb-section-body,
+            .qb-exam-solutions > .qb-solutions-panel,
             .qb-btn-progress-fill::after,
             .fav-btn.is-liquid-filling .qb-liquid-heart-wave,
             .fav-btn.is-liquid-filling .qb-liquid-heart,
@@ -5525,8 +5537,8 @@
             .nav-glide-pill,
             .mobile-nav-glide-pill,
             .qb-magnetic-btn,
-            .qb-section-body.is-origin-animating,
-            .qb-exam-solutions > .qb-solutions-panel.is-origin-animating,
+            .qb-section-body,
+            .qb-exam-solutions > .qb-solutions-panel,
             .qb-liquid-heart-wave {
                 transition: none !important;
             }
@@ -10239,69 +10251,33 @@
             }
 
             if (reduced) {
-                panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
-                panelEl.style.removeProperty('max-height');
-                panelEl.style.removeProperty('opacity');
-                panelEl.style.removeProperty('transform');
-                panelEl.style.display = expand ? 'block' : 'none';
+                panelEl.classList.toggle('is-expanded', expand);
+                panelEl.setAttribute('aria-hidden', expand ? 'false' : 'true');
                 if (!expand && typeof onCollapsed === 'function') onCollapsed();
                 return;
             }
 
             if (expand) {
-                panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
-                panelEl.style.display = 'block';
-                panelEl.style.maxHeight = 'none';
-                const targetH = Math.max(1, panelEl.scrollHeight);
-
-                const boxes = panelEl.querySelectorAll('.qb-question-box');
-                boxes.forEach((box, idx) => {
-                    box.style.setProperty('--qb-box-delay', `${Math.min(idx, 10) * 20}ms`);
-                });
-
-                panelEl.style.maxHeight = '0px';
-                panelEl.style.opacity = '0';
-                panelEl.style.transform = 'scale(0.955) translateY(-6px)';
-                void panelEl.offsetHeight;
-
-                panelEl.classList.add('is-origin-animating', 'is-origin-opening');
-                requestAnimationFrame(() => {
-                    panelEl.style.maxHeight = `${targetH}px`;
-                    panelEl.style.opacity = '1';
-                    panelEl.style.transform = 'scale(1) translateY(0)';
-                });
-
-                panelEl.__qbOriginTimer = setTimeout(() => {
-                    panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
-                    panelEl.style.removeProperty('max-height');
-                    panelEl.style.removeProperty('opacity');
-                    panelEl.style.removeProperty('transform');
-                    panelEl.__qbOriginTimer = null;
-                }, 350);
+                panelEl.setAttribute('aria-hidden', 'false');
+                if (panelEl.closest('details')) {
+                    // Wait one frame after `<details open>` so CSS grid transitions cleanly from 0fr -> 1fr
+                    requestAnimationFrame(() => {
+                        panelEl.classList.add('is-expanded');
+                    });
+                } else {
+                    panelEl.classList.add('is-expanded');
+                }
             } else {
-                const startH = panelEl.scrollHeight;
-                panelEl.classList.remove('is-origin-opening');
-                panelEl.classList.add('is-origin-animating');
-                panelEl.style.maxHeight = `${startH}px`;
-                panelEl.style.opacity = '1';
-                panelEl.style.transform = 'scale(1) translateY(0)';
-                void panelEl.offsetHeight;
-
-                requestAnimationFrame(() => {
-                    panelEl.style.maxHeight = '0px';
-                    panelEl.style.opacity = '0';
-                    panelEl.style.transform = 'scale(0.965) translateY(-4px)';
-                });
-
-                panelEl.__qbOriginTimer = setTimeout(() => {
-                    panelEl.style.display = 'none';
-                    panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
-                    panelEl.style.removeProperty('max-height');
-                    panelEl.style.removeProperty('opacity');
-                    panelEl.style.removeProperty('transform');
-                    if (typeof onCollapsed === 'function') onCollapsed();
-                    panelEl.__qbOriginTimer = null;
-                }, 280);
+                panelEl.setAttribute('aria-hidden', 'true');
+                panelEl.classList.remove('is-expanded');
+                if (typeof onCollapsed === 'function') {
+                    panelEl.__qbOriginTimer = setTimeout(() => {
+                        panelEl.__qbOriginTimer = null;
+                        if (!panelEl.classList.contains('is-expanded')) {
+                            onCollapsed();
+                        }
+                    }, 310);
+                }
             }
         }
 
@@ -10354,12 +10330,20 @@
                 summary.addEventListener('click', (ev) => {
                     ev.preventDefault();
                     const originX = computeClickOriginPercent(summary, ev);
-                    if (!detailsEl.open) {
+                    const isOpening = !detailsEl.open || detailsEl.classList.contains('is-panel-closing');
+                    if (isOpening) {
+                        detailsEl.classList.remove('is-panel-closing');
+                        detailsEl.classList.add('is-panel-open');
                         detailsEl.open = true;
                         animateOriginPanel(panel, true, originX);
                     } else {
+                        detailsEl.classList.remove('is-panel-open');
+                        detailsEl.classList.add('is-panel-closing');
                         animateOriginPanel(panel, false, originX, () => {
-                            detailsEl.open = false;
+                            if (!detailsEl.classList.contains('is-panel-open')) {
+                                detailsEl.open = false;
+                                detailsEl.classList.remove('is-panel-closing');
+                            }
                         });
                     }
                 });
@@ -10585,12 +10569,16 @@
                     const solutionsHtml = isExamSection ? `
                         <details class="qb-exam-solutions" id="qbSolutions_${key}">
                             <summary><i class="fas fa-chevron-right"></i> Solutions (${solutions.length})</summary>
-                            <div class="qb-solutions-panel">
-                            ${solutions.length > 0 ? `
-                                <div class="qb-box-grid">
-                                    ${solutions.map(({ paper, index }) => createPhotoMatchedQuestionBox(paper, true, index)).join('')}
+                            <div class="qb-solutions-panel" aria-hidden="true">
+                                <div class="qb-solutions-panel-inner">
+                                    <div class="qb-solutions-content">
+                                        ${solutions.length > 0 ? `
+                                            <div class="qb-box-grid">
+                                                ${solutions.map(({ paper, index }) => createPhotoMatchedQuestionBox(paper, true, index)).join('')}
+                                            </div>
+                                        ` : '<p class="text-muted">No solutions available for these exams yet.</p>'}
+                                    </div>
                                 </div>
-                            ` : '<p class="text-muted">No solutions available for these exams yet.</p>'}
                             </div>
                         </details>
                     ` : '';
@@ -10615,11 +10603,15 @@
                                     </button>` : ''}
                                 </div>
                             </div>
-                            <div class="qb-section-body" style="display: ${isCollapsed ? 'none' : 'block'};">
-                                ${questions.length > 0 ? `<div class="qb-box-grid">
-                                    ${questions.map(p => createPhotoMatchedQuestionBox(p)).join('')}
-                                </div>` : ''}
-                                ${solutionsHtml}
+                            <div class="qb-section-body ${isCollapsed ? '' : 'is-expanded'}" aria-hidden="${isCollapsed ? 'true' : 'false'}">
+                                <div class="qb-section-body-inner">
+                                    <div class="qb-section-content">
+                                        ${questions.length > 0 ? `<div class="qb-box-grid">
+                                            ${questions.map(p => createPhotoMatchedQuestionBox(p)).join('')}
+                                        </div>` : ''}
+                                        ${solutionsHtml}
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     `;
