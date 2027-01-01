@@ -386,7 +386,7 @@
                 gap: 0.45rem;
             }
             .nav-links {
-                gap: 0.2rem;
+                gap: 0.35rem;
             }
             .nav-link {
                 padding: 0.4rem 0.55rem;
@@ -5061,6 +5061,478 @@
         }
 
         /* =========================================================
+           1. SKELETON HANDOFF
+           ========================================================= */
+        @keyframes qbSkeletonShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .qb-skeleton-shimmer {
+            background: linear-gradient(90deg, var(--surface-2) 0%, rgba(243, 112, 33, 0.08) 40%, var(--surface-2) 80%);
+            background-size: 220% 100%;
+            animation: qbSkeletonShimmer 1.4s ease-in-out infinite;
+        }
+
+        [data-theme="dark"] .qb-skeleton-shimmer {
+            background: linear-gradient(90deg, #162033 0%, rgba(243, 112, 33, 0.14) 40%, #162033 80%);
+            background-size: 220% 100%;
+        }
+
+        .qb-skeleton-card,
+        .qb-skeleton-row,
+        .qb-skeleton-section {
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .qb-skeleton-line {
+            height: 12px;
+            border-radius: 6px;
+        }
+
+        .qb-skeleton-pill {
+            height: 22px;
+            width: 78px;
+            border-radius: 9999px;
+        }
+
+        .qb-skeleton-handoff-host {
+            position: relative;
+        }
+
+        .qb-skeleton-ghost-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 3;
+            pointer-events: none;
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0px);
+            transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1),
+                        transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+                        filter 240ms ease;
+        }
+
+        .qb-skeleton-ghost-layer.is-fading {
+            opacity: 0;
+            transform: scale(0.985) translateY(-3px);
+            filter: blur(2px);
+        }
+
+        @keyframes qbHandoffEnter {
+            from {
+                opacity: 0;
+                transform: translate3d(0, 8px, 0) scale(0.988);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        .qb-handoff-enter {
+            animation: qbHandoffEnter 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+        }
+
+        /* =========================================================
+           2. NAVBAR TAP PILL GLIDE (DESKTOP & MOBILE DOCK)
+           ========================================================= */
+        .nav-links {
+            position: relative;
+        }
+
+        .nav-glide-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-radius: var(--radius-sm);
+            background: var(--orange-light);
+            border: 1px solid rgba(243, 112, 33, 0.24);
+            box-shadow: 0 2px 10px rgba(243, 112, 33, 0.14);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            will-change: transform, width, height;
+        }
+
+        .nav-glide-pill.is-ready {
+            transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1),
+                        width 320ms cubic-bezier(0.23, 1, 0.32, 1),
+                        height 260ms cubic-bezier(0.23, 1, 0.32, 1),
+                        opacity 180ms ease;
+        }
+
+        .nav-links .nav-link {
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-links.has-glide-pill .nav-link.active {
+            background: transparent;
+        }
+
+        .nav-links .nav-link:active,
+        .mobile-bottom-nav .bottom-nav-item:active {
+            transform: scale(0.95);
+        }
+
+        .mobile-nav-glide-pill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--orange), var(--orange-2));
+            box-shadow: 0 6px 20px rgba(243, 112, 33, 0.45);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+            will-change: transform;
+        }
+
+        .mobile-nav-glide-pill.is-ready {
+            transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1),
+                        opacity 180ms ease;
+        }
+
+        .mobile-bottom-nav .bottom-nav-item {
+            position: relative;
+            z-index: 1;
+        }
+
+        .mobile-bottom-nav.has-glide-pill .bottom-nav-item.active {
+            background: transparent;
+            box-shadow: none;
+            transform: scale(1.12);
+        }
+
+        /* =========================================================
+           3. MAGNETIC UPLOAD BUTTONS
+           ========================================================= */
+        .qb-magnetic-btn {
+            --mag-x: 0px;
+            --mag-y: 0px;
+            --mag-ix: 0px;
+            --mag-iy: 0px;
+            transform: translate3d(var(--mag-x), var(--mag-y), 0);
+            transition: transform 420ms cubic-bezier(0.22, 1.4, 0.36, 1),
+                        box-shadow 220ms ease,
+                        background-color 200ms ease,
+                        border-color 200ms ease;
+            will-change: transform;
+        }
+
+        .qb-magnetic-btn.is-magnet-tracking {
+            transition: transform 70ms linear,
+                        box-shadow 220ms ease,
+                        background-color 200ms ease,
+                        border-color 200ms ease;
+        }
+
+        .qb-magnetic-btn:active {
+            transform: translate3d(var(--mag-x), var(--mag-y), 0) scale(0.97);
+        }
+
+        .qb-magnetic-btn > i,
+        .qb-magnetic-btn > svg {
+            transition: transform 380ms cubic-bezier(0.22, 1.4, 0.36, 1);
+            transform: translate3d(var(--mag-ix), var(--mag-iy), 0);
+        }
+
+        .qb-magnetic-btn.is-magnet-tracking > i,
+        .qb-magnetic-btn.is-magnet-tracking > svg {
+            transition: transform 70ms linear;
+        }
+
+        /* =========================================================
+           4. ORIGIN-AWARE QUESTION GROUP EXPANSION
+           ========================================================= */
+        .qb-section-body,
+        .qb-exam-solutions > .qb-solutions-panel {
+            transform-origin: var(--qb-menu-origin-x, 28px) 0%;
+            will-change: max-height, opacity, transform;
+        }
+
+        .qb-section-body.is-origin-animating,
+        .qb-exam-solutions > .qb-solutions-panel.is-origin-animating {
+            overflow: hidden;
+            animation: none;
+            transition: max-height 320ms cubic-bezier(0.23, 1, 0.32, 1),
+                        opacity 240ms cubic-bezier(0.23, 1, 0.32, 1),
+                        transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .qb-exam-solutions > .qb-solutions-panel > .qb-box-grid,
+        .qb-exam-solutions > .qb-solutions-panel > p {
+            margin: 0;
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @keyframes qbOriginCardIn {
+            from {
+                opacity: 0;
+                transform: translate3d(0, -6px, 0) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        .qb-section-body.is-origin-opening .qb-question-box,
+        .qb-solutions-panel.is-origin-opening .qb-question-box {
+            transform-origin: var(--qb-menu-origin-x, 50%) 0%;
+            animation: qbOriginCardIn 280ms cubic-bezier(0.23, 1, 0.32, 1) var(--qb-box-delay, 0ms) both;
+        }
+
+        /* =========================================================
+           5. BUTTON-TO-PROGRESS UPLOADING STATE
+           ========================================================= */
+        .qb-btn-progress {
+            position: relative !important;
+            overflow: hidden !important;
+            min-width: 215px;
+            background: #1e293b !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            box-shadow: 0 6px 18px rgba(243, 112, 33, 0.25) !important;
+            transform: none !important;
+            cursor: wait !important;
+        }
+
+        .qb-btn-progress-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: var(--qb-btn-pct, 0%);
+            background: linear-gradient(90deg, #f37021 0%, #fb923c 70%, #f97316 100%);
+            transition: width 260ms cubic-bezier(0.23, 1, 0.32, 1), background 240ms ease;
+            z-index: 0;
+        }
+
+        .qb-btn-progress.is-success {
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.32) !important;
+            cursor: default !important;
+        }
+
+        .qb-btn-progress.is-success .qb-btn-progress-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .qb-btn-progress.is-error .qb-btn-progress-fill {
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+        }
+
+        @keyframes qbBtnProgressSheen {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(220%); }
+        }
+
+        .qb-btn-progress-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+            animation: qbBtnProgressSheen 1.25s ease-in-out infinite;
+        }
+
+        .qb-btn-progress.is-success .qb-btn-progress-fill::after,
+        .qb-btn-progress.is-error .qb-btn-progress-fill::after {
+            animation: none;
+            opacity: 0;
+        }
+
+        .qb-btn-progress-label {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-weight: 700;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           6. RED LIQUID HEART BUTTON
+           ========================================================= */
+        .fav-btn,
+        .qb-fav-header-btn {
+            position: relative;
+            overflow: visible;
+        }
+
+        .qb-fav-header-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease, transform 140ms ease;
+        }
+
+        .qb-fav-header-btn.active {
+            color: #ef4444 !important;
+            border-color: rgba(239, 68, 68, 0.45) !important;
+            background: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        .fav-btn.active {
+            color: #ef4444 !important;
+        }
+
+        .qb-liquid-heart {
+            position: relative;
+            width: 19px;
+            height: 19px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .qb-liquid-heart-outline {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke 220ms ease;
+        }
+
+        .fav-btn.active .qb-liquid-heart-outline,
+        .qb-fav-header-btn.active .qb-liquid-heart-outline {
+            stroke: #ef4444;
+        }
+
+        .qb-liquid-heart-cavity {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            -webkit-clip-path: url(#qbSharedHeartClip);
+            clip-path: url(#qbSharedHeartClip);
+            background: transparent;
+        }
+
+        .qb-liquid-heart-wave {
+            position: absolute;
+            left: -55%;
+            top: 0;
+            width: 240%;
+            height: 240%;
+            color: #ef4444;
+            transform: translate3d(0%, 112%, 0);
+            transition: transform 360ms cubic-bezier(0.23, 1, 0.32, 1);
+            will-change: transform;
+        }
+
+        .fav-btn.active .qb-liquid-heart-wave,
+        .qb-fav-header-btn.active .qb-liquid-heart-wave {
+            transform: translate3d(-48%, -18%, 0);
+        }
+
+        @keyframes qbLiquidHeartRise {
+            0% {
+                transform: translate3d(0%, 108%, 0);
+            }
+            38% {
+                transform: translate3d(-22%, 30%, 0);
+            }
+            72% {
+                transform: translate3d(-40%, 2%, 0);
+            }
+            100% {
+                transform: translate3d(-48%, -18%, 0);
+            }
+        }
+
+        @keyframes qbHeartPop {
+            0% { transform: scale(1); }
+            24% { transform: scale(0.8); }
+            62% { transform: scale(1.26); }
+            84% { transform: scale(0.96); }
+            100% { transform: scale(1); }
+        }
+
+        .fav-btn.is-liquid-filling .qb-liquid-heart-wave,
+        .qb-fav-header-btn.is-liquid-filling .qb-liquid-heart-wave {
+            animation: qbLiquidHeartRise 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .fav-btn.is-liquid-filling .qb-liquid-heart,
+        .qb-fav-header-btn.is-liquid-filling .qb-liquid-heart {
+            animation: qbHeartPop 540ms cubic-bezier(0.22, 1.4, 0.36, 1);
+        }
+
+        .qb-liquid-heart-burst {
+            position: absolute;
+            inset: 50% auto auto 50%;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        @keyframes qbHeartDropSplash {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.4);
+            }
+            75% {
+                opacity: 0.95;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--drop-x, 0px)), calc(-50% + var(--drop-y, 0px))) scale(1);
+            }
+        }
+
+        .qb-liquid-heart-drop {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.65);
+            animation: qbHeartDropSplash 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .qb-skeleton-shimmer,
+            .qb-handoff-enter,
+            .qb-section-body.is-origin-opening .qb-question-box,
+            .qb-solutions-panel.is-origin-opening .qb-question-box,
+            .qb-btn-progress-fill::after,
+            .fav-btn.is-liquid-filling .qb-liquid-heart-wave,
+            .fav-btn.is-liquid-filling .qb-liquid-heart,
+            .qb-fav-header-btn.is-liquid-filling .qb-liquid-heart-wave,
+            .qb-fav-header-btn.is-liquid-filling .qb-liquid-heart,
+            .qb-liquid-heart-drop {
+                animation: none !important;
+            }
+            .nav-glide-pill,
+            .mobile-nav-glide-pill,
+            .qb-magnetic-btn,
+            .qb-section-body.is-origin-animating,
+            .qb-exam-solutions > .qb-solutions-panel.is-origin-animating,
+            .qb-liquid-heart-wave {
+                transition: none !important;
+            }
+        }
+
+        /* =========================================================
            ENHANCED PDF TEXT OCR & SCANNED PAGE SELECTOR UI
            ========================================================= */
         .qb-pdf-ocr-dropdown-wrapper {
@@ -5582,6 +6054,13 @@
 </head>
 <body>
     <!-- Blender 3D Educational Background Canvas & Liquid Oil / Ink Transition Overlays -->
+    <svg id="qbGlobalDefsSvg" width="0" height="0" aria-hidden="true" style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;">
+        <defs>
+            <clipPath id="qbSharedHeartClip" clipPathUnits="objectBoundingBox">
+                <path d="M0.5 0.89 L0.44 0.835 C0.225 0.64 0.083 0.512 0.083 0.354 C0.083 0.226 0.184 0.125 0.3125 0.125 C0.385 0.125 0.455 0.159 0.5 0.212 C0.545 0.159 0.615 0.125 0.6875 0.125 C0.816 0.125 0.917 0.226 0.917 0.354 C0.917 0.512 0.775 0.64 0.56 0.835 Z"/>
+            </clipPath>
+        </defs>
+    </svg>
     <canvas id="qb3dBgCanvas" class="qb-3d-bg-canvas" aria-hidden="true"></canvas>
     <canvas id="qbOilTransitionCanvas" class="qb-oil-transition-canvas" aria-hidden="true"></canvas>
     <div id="qbInkWipeFringe" class="qb-ink-wipe-fringe" aria-hidden="true"></div>
@@ -5622,6 +6101,7 @@
             UIU CSE Question Bank
         </a>
         <nav class="nav-links" id="navLinks">
+            <span class="nav-glide-pill" id="navGlidePill" aria-hidden="true"></span>
             <a href="#dashboard" class="nav-link active" data-page="dashboard"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg> Dashboard</a>
             <a href="#courses" class="nav-link" data-page="courses"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg> Courses</a>
             <a href="#upload" class="nav-link" data-page="upload"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg> Upload</a>
@@ -7478,22 +7958,192 @@
 
         function getFavorites() { return JSON.parse(localStorage.getItem('qb_favorites') || '{"courses":[],"resources":[]}'); }
         function saveFavorites(fav) { localStorage.setItem('qb_favorites', JSON.stringify(fav)); }
-        function toggleFavoriteCourse(code) {
+
+        function createLiquidHeartHtml(isActive = false) {
+            return `
+                <span class="qb-liquid-heart" aria-hidden="true">
+                    <span class="qb-liquid-heart-cavity">
+                        <svg class="qb-liquid-heart-wave" viewBox="0 0 120 120" preserveAspectRatio="none">
+                            <path fill="currentColor" d="M0 14 Q 15 4 30 14 T 60 14 T 90 14 T 120 14 L 120 120 L 0 120 Z"/>
+                        </svg>
+                    </span>
+                    <svg class="qb-liquid-heart-outline" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </span>
+            `;
+        }
+
+        function triggerRedLiquidHeartBurst(btnEl) {
+            if (!btnEl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            btnEl.classList.remove('is-liquid-filling');
+            void btnEl.offsetWidth;
+            btnEl.classList.add('is-liquid-filling');
+
+            const oldBurst = btnEl.querySelector('.qb-liquid-heart-burst');
+            if (oldBurst) oldBurst.remove();
+            const burst = document.createElement('span');
+            burst.className = 'qb-liquid-heart-burst';
+            const drops = [
+                { x: -16, y: -18 }, { x: 16, y: -18 },
+                { x: -22, y: 2 },   { x: 22, y: 2 },
+                { x: -10, y: 18 },  { x: 10, y: 18 }
+            ];
+            drops.forEach((d) => {
+                const drop = document.createElement('span');
+                drop.className = 'qb-liquid-heart-drop';
+                drop.style.setProperty('--drop-x', `${d.x}px`);
+                drop.style.setProperty('--drop-y', `${d.y}px`);
+                burst.appendChild(drop);
+            });
+            btnEl.appendChild(burst);
+            setTimeout(() => {
+                btnEl.classList.remove('is-liquid-filling');
+                if (burst.parentNode) burst.remove();
+            }, 720);
+        }
+
+        function syncFavoriteButtonsUI(favKey, isActive, clickedBtn) {
+            const buttons = Array.from(document.querySelectorAll(`[data-fav-key="${favKey}"]`));
+            if (clickedBtn && !buttons.includes(clickedBtn)) buttons.push(clickedBtn);
+            buttons.forEach((btn) => {
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                if (isActive) {
+                    triggerRedLiquidHeartBurst(btn);
+                } else {
+                    btn.classList.remove('is-liquid-filling');
+                }
+            });
+        }
+
+        function toggleFavoriteCourse(code, triggerBtn) {
             const fav = getFavorites();
-            if (fav.courses.includes(code)) fav.courses = fav.courses.filter(c => c !== code);
+            const nextActive = !fav.courses.includes(code);
+            if (!nextActive) fav.courses = fav.courses.filter(c => c !== code);
             else fav.courses.push(code);
             saveFavorites(fav);
-            renderCurrentPage();
+
+            syncFavoriteButtonsUI(`course:${code}`, nextActive, triggerBtn);
+
+            if (currentRoute && currentRoute.page === 'favorites') {
+                setTimeout(() => {
+                    if (currentRoute.page === 'favorites') renderFavoritesPage();
+                }, nextActive ? 420 : 280);
+            }
         }
-        function toggleFavoriteResource(id) {
+        function toggleFavoriteResource(id, triggerBtn) {
             const fav = getFavorites();
-            if (fav.resources.includes(id)) fav.resources = fav.resources.filter(r => r !== id);
+            const nextActive = !fav.resources.includes(id);
+            if (!nextActive) fav.resources = fav.resources.filter(r => r !== id);
             else fav.resources.push(id);
             saveFavorites(fav);
-            renderCurrentPage();
+
+            syncFavoriteButtonsUI(`res:${id}`, nextActive, triggerBtn);
+
+            if (currentRoute && currentRoute.page === 'favorites') {
+                setTimeout(() => {
+                    if (currentRoute.page === 'favorites') renderFavoritesPage();
+                }, nextActive ? 420 : 280);
+            }
         }
         function isFavoriteCourse(code) { return getFavorites().courses.includes(code); }
         function isFavoriteResource(id) { return getFavorites().resources.includes(id); }
+
+        // ==========================================
+        // SKELETON HANDOFF ENGINE
+        // ==========================================
+        function renderSkeletonCardsHtml(kind = 'course', count = 6) {
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                if (kind === 'resource') {
+                    html += `
+                        <div class="resource-card qb-skeleton-row" aria-hidden="true">
+                            <div style="flex:1; display:flex; flex-direction:column; gap:0.55rem;">
+                                <div style="display:flex; gap:0.5rem;">
+                                    <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:74px;"></span>
+                                    <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:62px;"></span>
+                                    <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:88px;"></span>
+                                </div>
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:58%;"></div>
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:36%; height:10px;"></div>
+                            </div>
+                            <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:94px; height:32px;"></span>
+                        </div>
+                    `;
+                } else if (kind === 'box') {
+                    html += `
+                        <div class="qb-question-box qb-skeleton-card" aria-hidden="true" style="min-height:118px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:0.6rem;">
+                            <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:58px;"></span>
+                            <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:70%;"></div>
+                            <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:45%; height:10px;"></div>
+                        </div>
+                    `;
+                } else if (kind === 'section') {
+                    html += `
+                        <div class="qb-section-wrapper qb-skeleton-section" aria-hidden="true" style="padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; gap:1rem;">
+                            <div style="display:flex; align-items:center; gap:0.75rem; flex:1;">
+                                <span class="qb-skeleton-shimmer" style="width:12px; height:12px; border-radius:50%;"></span>
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:180px; height:15px;"></div>
+                                <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:76px;"></span>
+                            </div>
+                            <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:110px; height:30px;"></span>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="card course-card qb-skeleton-card" aria-hidden="true" style="min-height:164px;">
+                            <span class="qb-skeleton-pill qb-skeleton-shimmer" style="width:82px; margin-bottom:0.75rem;"></span>
+                            <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:85%; height:16px; margin-bottom:0.45rem;"></div>
+                            <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:55%; height:11px; margin-bottom:1.1rem;"></div>
+                            <div style="display:flex; gap:1rem; margin-top:auto; padding-top:0.85rem; border-top:1px solid var(--border);">
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:36px;"></div>
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:36px;"></div>
+                                <div class="qb-skeleton-line qb-skeleton-shimmer" style="width:36px;"></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            return html;
+        }
+
+        function handoffSkeletonToContent(container, nextHtml) {
+            if (!container) return;
+            const hasSkeleton = Boolean(container.querySelector('.qb-skeleton-card, .qb-skeleton-row, .qb-skeleton-section'));
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!hasSkeleton || reduced) {
+                container.innerHTML = nextHtml;
+                return;
+            }
+
+            const existingGhost = container.querySelector('.qb-skeleton-ghost-layer');
+            if (existingGhost) existingGhost.remove();
+
+            const ghost = document.createElement('div');
+            ghost.className = 'qb-skeleton-ghost-layer';
+            ghost.innerHTML = container.innerHTML;
+            container.classList.add('qb-skeleton-handoff-host');
+            container.innerHTML = nextHtml;
+            Array.from(container.children).forEach((child, idx) => {
+                if (!child.classList.contains('qb-skeleton-ghost-layer')) {
+                    child.style.animationDelay = `${Math.min(idx, 8) * 28}ms`;
+                    child.classList.add('qb-handoff-enter');
+                }
+            });
+            container.appendChild(ghost);
+            void ghost.offsetHeight;
+            requestAnimationFrame(() => {
+                ghost.classList.add('is-fading');
+            });
+            setTimeout(() => {
+                if (ghost.parentNode) ghost.remove();
+                Array.from(container.children).forEach((child) => {
+                    child.classList.remove('qb-handoff-enter');
+                    child.style.removeProperty('animation-delay');
+                });
+            }, 340);
+        }
 
         function addToRecentCourses(code) {
             let recent = JSON.parse(localStorage.getItem('qb_recent') || '[]');
@@ -7730,6 +8380,9 @@
                 const linkPage = (link.getAttribute('data-page') || link.getAttribute('href')?.slice(1) || '');
                 link.classList.toggle('active', linkPage === activeNav);
             });
+            if (typeof window.updateNavbarGlidePills === 'function') {
+                window.updateNavbarGlidePills(false);
+            }
 
             // Mobile menu close
             document.getElementById('navLinks').classList.remove('active');
@@ -8062,8 +8715,8 @@
             const cleanCode = course.code.replace(/\s+/g,'');
             return `
                 <div class="card course-card">
-                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="event.preventDefault(); toggleFavoriteCourse('${course.code}')" aria-label="Favorite">
-                        ♥
+                    <button class="fav-btn ${isFav ? 'active' : ''}" data-fav-key="course:${course.code}" onclick="event.preventDefault(); toggleFavoriteCourse('${course.code}', this)" aria-label="Favorite" aria-pressed="${isFav ? 'true' : 'false'}">
+                        ${createLiquidHeartHtml(isFav)}
                     </button>
                     <a href="#course/${cleanCode}" style="display:block; flex:1">
                         <span class="pill primary" style="margin-bottom:0.5rem;">${course.code}</span>
@@ -8404,8 +9057,8 @@
                     </div>
                     <div class="resource-actions">
                         ${downloadLinks}
-                        <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavoriteResource('${paper.id}')" aria-label="Favorite" style="padding:0.5rem; border-radius:50%; border:1px solid var(--border); background:transparent; color: ${isFav ? 'var(--error)' : 'var(--text-muted)'}">
-                            ♥
+                        <button class="fav-btn ${isFav ? 'active' : ''}" data-fav-key="res:${paper.id}" onclick="toggleFavoriteResource('${paper.id}', this)" aria-label="Favorite" aria-pressed="${isFav ? 'true' : 'false'}" style="padding:0.5rem; border-radius:50%; border:1px solid var(--border); background:transparent;">
+                            ${createLiquidHeartHtml(isFav)}
                         </button>
                     </div>
                 </div>
@@ -8510,13 +9163,22 @@
                 }
             }
 
-            // Recently Added
+            // Recently Added (with Skeleton Handoff before Firebase resolves)
             const recentList = document.getElementById('recentlyAddedList');
-            const topPapers = approvedPapers.slice(0, 8);
-            const papersSig = topPapers.map(p => p.id).join(',');
-            if (recentList && recentList.dataset.renderSig !== papersSig) {
-                recentList.dataset.renderSig = papersSig;
-                recentList.innerHTML = topPapers.map(p => createResourceCard(p)).join('');
+            if (recentList) {
+                if (!dashboardStatsReady) {
+                    if (recentList.dataset.renderSig !== '__skeleton__') {
+                        recentList.dataset.renderSig = '__skeleton__';
+                        recentList.innerHTML = renderSkeletonCardsHtml('resource', 4);
+                    }
+                } else {
+                    const topPapers = approvedPapers.slice(0, 8);
+                    const papersSig = topPapers.map(p => p.id).join(',');
+                    if (recentList.dataset.renderSig !== papersSig) {
+                        recentList.dataset.renderSig = papersSig;
+                        handoffSkeletonToContent(recentList, topPapers.map(p => createResourceCard(p)).join(''));
+                    }
+                }
             }
         }
 
@@ -9396,19 +10058,29 @@
 
                 let matchedPapers = [];
                 let isFacultyActive = false;
+                let facQueryLabel = '';
 
                 if (selectedFacId !== 'all') {
                     isFacultyActive = true;
                     const facultyObj = facultiesList.find(f => String(f.id) === String(selectedFacId));
                     const facName = facultyObj ? facultyObj.name : 'Selected Faculty';
-                    if (facTitle) facTitle.innerHTML = `<i class="fas fa-chalkboard-teacher" style="color:var(--orange);"></i> Question Papers by ${facName}`;
+                    if (facTitle) facTitle.innerHTML = `<i class="fas fa-chalkboard-teacher" style="color:var(--orange);"></i> Question Papers by ${escapeHtml(facName)}`;
+                    if (facSection && facGrid) {
+                        facSection.style.display = 'block';
+                        facGrid.innerHTML = renderSkeletonCardsHtml('box', 4);
+                    }
                     matchedPapers = await queryFirestoreByFacultyId(selectedFacId);
                 } else if (term) {
                     // Check if term matches faculty or tokens
                     const isFacTerm = facultiesList.some(f => f.name.toLowerCase().includes(term) || f.code.toLowerCase().includes(term));
                     if (isFacTerm) {
                         isFacultyActive = true;
-                        if (facTitle) facTitle.innerHTML = `<i class="fas fa-search" style="color:var(--orange);"></i> Question Papers Matching "${term}"`;
+                        facQueryLabel = escapeHtml(term);
+                        if (facTitle) facTitle.innerHTML = `<i class="fas fa-search" style="color:var(--orange);"></i> Question Papers Matching "${facQueryLabel}"`;
+                        if (facSection && facGrid) {
+                            facSection.style.display = 'block';
+                            facGrid.innerHTML = renderSkeletonCardsHtml('box', 4);
+                        }
                         matchedPapers = await queryFirestoreBySearchToken(term);
                     }
                 }
@@ -9416,10 +10088,10 @@
                 if (isFacultyActive && facSection && facGrid) {
                     facSection.style.display = 'block';
                     if (matchedPapers.length > 0) {
-                        facGrid.innerHTML = matchedPapers.map(p => createPhotoMatchedQuestionBox(p)).join('');
+                        handoffSkeletonToContent(facGrid, matchedPapers.map(p => createPhotoMatchedQuestionBox(p)).join(''));
                         if (facCount) facCount.innerText = `${matchedPapers.length} ${matchedPapers.length === 1 ? 'paper' : 'papers'}`;
                     } else {
-                        facGrid.innerHTML = `<div style="grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-muted); background: var(--surface-1); border-radius: var(--radius-md); border: 1px dashed var(--border);">No question papers found for this faculty/search query.</div>`;
+                        handoffSkeletonToContent(facGrid, `<div style="grid-column: 1 / -1; padding: 2rem; text-align: center; color: var(--text-muted); background: var(--surface-1); border-radius: var(--radius-md); border: 1px dashed var(--border);">No question papers found for this faculty/search query.</div>`);
                         if (facCount) facCount.innerText = '0 papers';
                     }
                 } else if (facSection) {
@@ -9545,7 +10217,95 @@
             return Boolean(courseSectionCollapsed[key]);
         }
 
-        window.toggleCourseSection = function(sectionKey, courseCode) {
+        function computeClickOriginPercent(triggerEl, ev) {
+            if (!triggerEl) return '28px';
+            const rect = triggerEl.getBoundingClientRect();
+            if (!rect || rect.width <= 0) return '28px';
+            if (ev && typeof ev.clientX === 'number' && ev.clientX > 0) {
+                const pct = Math.max(4, Math.min(96, ((ev.clientX - rect.left) / rect.width) * 100));
+                return `${pct.toFixed(1)}%`;
+            }
+            return '28px';
+        }
+
+        function animateOriginPanel(panelEl, expand, originX = '28px', onCollapsed = null) {
+            if (!panelEl) return;
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            panelEl.style.setProperty('--qb-menu-origin-x', originX);
+
+            if (panelEl.__qbOriginTimer) {
+                clearTimeout(panelEl.__qbOriginTimer);
+                panelEl.__qbOriginTimer = null;
+            }
+
+            if (reduced) {
+                panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
+                panelEl.style.removeProperty('max-height');
+                panelEl.style.removeProperty('opacity');
+                panelEl.style.removeProperty('transform');
+                panelEl.style.display = expand ? 'block' : 'none';
+                if (!expand && typeof onCollapsed === 'function') onCollapsed();
+                return;
+            }
+
+            if (expand) {
+                panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
+                panelEl.style.display = 'block';
+                panelEl.style.maxHeight = 'none';
+                const targetH = Math.max(1, panelEl.scrollHeight);
+
+                const boxes = panelEl.querySelectorAll('.qb-question-box');
+                boxes.forEach((box, idx) => {
+                    box.style.setProperty('--qb-box-delay', `${Math.min(idx, 10) * 20}ms`);
+                });
+
+                panelEl.style.maxHeight = '0px';
+                panelEl.style.opacity = '0';
+                panelEl.style.transform = 'scale(0.955) translateY(-6px)';
+                void panelEl.offsetHeight;
+
+                panelEl.classList.add('is-origin-animating', 'is-origin-opening');
+                requestAnimationFrame(() => {
+                    panelEl.style.maxHeight = `${targetH}px`;
+                    panelEl.style.opacity = '1';
+                    panelEl.style.transform = 'scale(1) translateY(0)';
+                });
+
+                panelEl.__qbOriginTimer = setTimeout(() => {
+                    panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
+                    panelEl.style.removeProperty('max-height');
+                    panelEl.style.removeProperty('opacity');
+                    panelEl.style.removeProperty('transform');
+                    panelEl.__qbOriginTimer = null;
+                }, 350);
+            } else {
+                const startH = panelEl.scrollHeight;
+                panelEl.classList.remove('is-origin-opening');
+                panelEl.classList.add('is-origin-animating');
+                panelEl.style.maxHeight = `${startH}px`;
+                panelEl.style.opacity = '1';
+                panelEl.style.transform = 'scale(1) translateY(0)';
+                void panelEl.offsetHeight;
+
+                requestAnimationFrame(() => {
+                    panelEl.style.maxHeight = '0px';
+                    panelEl.style.opacity = '0';
+                    panelEl.style.transform = 'scale(0.965) translateY(-4px)';
+                });
+
+                panelEl.__qbOriginTimer = setTimeout(() => {
+                    panelEl.style.display = 'none';
+                    panelEl.classList.remove('is-origin-animating', 'is-origin-opening');
+                    panelEl.style.removeProperty('max-height');
+                    panelEl.style.removeProperty('opacity');
+                    panelEl.style.removeProperty('transform');
+                    if (typeof onCollapsed === 'function') onCollapsed();
+                    panelEl.__qbOriginTimer = null;
+                }, 280);
+            }
+        }
+
+        window.toggleCourseSection = function(sectionKey, courseCode, ev) {
             const key = `${courseCode}_${sectionKey}`;
             const currentState = isSectionCollapsed(courseCode, sectionKey);
             const newState = !currentState;
@@ -9554,31 +10314,57 @@
             const wrapper = document.getElementById(`qbSection_${sectionKey}`);
             if (wrapper) {
                 const body = wrapper.querySelector('.qb-section-body');
+                const header = wrapper.querySelector('.qb-section-header');
                 const chevron = wrapper.querySelector('.qb-section-chevron');
-                if (body) {
-                    body.style.display = newState ? 'none' : 'block';
-                }
+                const originX = computeClickOriginPercent(header || wrapper, ev);
                 if (chevron) {
                     chevron.classList.toggle('rotated', !newState);
+                }
+                if (body) {
+                    animateOriginPanel(body, !newState, originX);
                 }
             }
         };
 
-        window.toggleAllCourseSections = function(courseCode, expandAll) {
+        window.toggleAllCourseSections = function(courseCode, expandAll, ev) {
             const wrappers = document.querySelectorAll('.qb-section-wrapper');
-            wrappers.forEach(wrapper => {
+            wrappers.forEach((wrapper, idx) => {
                 const secId = wrapper.id.replace('qbSection_', '');
                 courseSectionCollapsed[`${courseCode}_${secId}`] = !expandAll;
                 const body = wrapper.querySelector('.qb-section-body');
                 const chevron = wrapper.querySelector('.qb-section-chevron');
-                if (body) {
-                    body.style.display = expandAll ? 'block' : 'none';
-                }
                 if (chevron) {
                     chevron.classList.toggle('rotated', expandAll);
                 }
+                if (body) {
+                    setTimeout(() => {
+                        animateOriginPanel(body, expandAll, '28px');
+                    }, Math.min(idx, 5) * 35);
+                }
             });
         };
+
+        function bindExamSolutionsOriginMenus() {
+            document.querySelectorAll('details.qb-exam-solutions').forEach((detailsEl) => {
+                if (detailsEl.dataset.originBound === '1') return;
+                detailsEl.dataset.originBound = '1';
+                const summary = detailsEl.querySelector('summary');
+                const panel = detailsEl.querySelector('.qb-solutions-panel');
+                if (!summary || !panel) return;
+                summary.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    const originX = computeClickOriginPercent(summary, ev);
+                    if (!detailsEl.open) {
+                        detailsEl.open = true;
+                        animateOriginPanel(panel, true, originX);
+                    } else {
+                        animateOriginPanel(panel, false, originX, () => {
+                            detailsEl.open = false;
+                        });
+                    }
+                });
+            });
+        }
 
         window.downloadAllSectionFiles = async function(sectionKey, courseCode) {
             const course = CURRICULUM.find(c => c.code.replace(/\s+/g,'').toLowerCase() === courseCode.replace(/\s+/g,'').toLowerCase());
@@ -9731,8 +10517,9 @@
                         <h1>${course.title}</h1>
                         <p class="text-muted" style="font-size:1.1rem;">${course.trimester === 0 ? 'Elective' : `Trimester ${course.trimester}`} • ${course.credits} Credits</p>
                     </div>
-                    <button class="btn btn-outline ${isFav ? 'active' : ''}" onclick="toggleFavoriteCourse('${course.code}')" style="color: ${isFav ? 'var(--error)' : 'inherit'}">
-                        ♥ Favorite
+                    <button class="btn btn-outline qb-fav-header-btn ${isFav ? 'active' : ''}" data-fav-key="course:${course.code}" onclick="toggleFavoriteCourse('${course.code}', this)" aria-pressed="${isFav ? 'true' : 'false'}">
+                        ${createLiquidHeartHtml(isFav)}
+                        <span>Favorite</span>
                     </button>
                 </div>
                 <div class="course-stats" style="border:none; margin-top:2rem; padding:0; gap:2rem;">
@@ -9763,7 +10550,10 @@
                 if (eVal !== 'all') papers = papers.filter(p => p.examType === eVal);
 
                 const container = document.getElementById('courseResourcesContainer');
-                container.innerHTML = '';
+                if (!dashboardStatsReady) {
+                    container.innerHTML = renderSkeletonCardsHtml('section', 3);
+                    return;
+                }
 
                 // Helper to sort papers by semester
                 function sortPapers(paperList, order = 'newest') {
@@ -9795,17 +10585,19 @@
                     const solutionsHtml = isExamSection ? `
                         <details class="qb-exam-solutions" id="qbSolutions_${key}">
                             <summary><i class="fas fa-chevron-right"></i> Solutions (${solutions.length})</summary>
+                            <div class="qb-solutions-panel">
                             ${solutions.length > 0 ? `
                                 <div class="qb-box-grid">
                                     ${solutions.map(({ paper, index }) => createPhotoMatchedQuestionBox(paper, true, index)).join('')}
                                 </div>
                             ` : '<p class="text-muted">No solutions available for these exams yet.</p>'}
+                            </div>
                         </details>
                     ` : '';
 
                     return `
                         <div class="qb-section-wrapper" id="qbSection_${key}">
-                            <div class="qb-section-header" onclick="toggleCourseSection('${key}', '${course.code}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){toggleCourseSection('${key}','${course.code}');event.preventDefault();}" title="Click to expand/collapse ${title}">
+                            <div class="qb-section-header" onclick="toggleCourseSection('${key}', '${course.code}', event)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){toggleCourseSection('${key}','${course.code}',event);event.preventDefault();}" title="Click to expand/collapse ${title}">
                                 <div class="qb-section-title-wrap">
                                     <i class="fas fa-chevron-down qb-section-chevron ${isCollapsed ? '' : 'rotated'}"></i>
                                     <span class="qb-section-dot" style="background: ${dotColor}; box-shadow: 0 0 8px ${dotColor}88;"></span>
@@ -9841,29 +10633,30 @@
                 if (otherQuestions.length > 0) sectionsHtml += renderBoxSection('Other Questions & Quizzes', 'other', otherQuestions, '#06b6d4');
 
                 if (!sectionsHtml) {
-                    container.innerHTML = `
+                    handoffSkeletonToContent(container, `
                         <div style="padding:3.5rem 1.5rem; text-align:center; border:2px dashed var(--border); border-radius:var(--radius-lg); background:var(--surface); margin-top:2rem;">
                             <i class="fas fa-folder-open" style="font-size:2.5rem; color:var(--text-muted); margin-bottom:1rem;"></i>
                             <h3 style="margin-bottom:0.5rem;">No question papers found for this course yet</h3>
                             <p class="text-muted" style="margin-bottom:1.5rem;">Be the first to contribute by uploading past midterms, finals, or notes!</p>
                             <a href="#upload" class="btn btn-primary"><i class="fas fa-cloud-upload-alt"></i> Upload Material</a>
                         </div>
-                    `;
+                    `);
                 } else {
                     const masterToolbar = `
                         <div class="qb-accordion-master-toolbar">
                             <span style="font-size:0.82rem; color:var(--text-muted); margin-right:auto; font-weight:600; display:flex; align-items:center; gap:0.4rem;">
                                 <i class="fas fa-layer-group" style="color:var(--orange);"></i> Course Sections (Default Collapsed)
                             </span>
-                            <button type="button" class="qb-master-toggle-btn" onclick="toggleAllCourseSections('${course.code}', true)" title="Expand all sections">
+                            <button type="button" class="qb-master-toggle-btn" onclick="toggleAllCourseSections('${course.code}', true, event)" title="Expand all sections">
                                 <i class="fas fa-angles-down"></i> Expand All
                             </button>
-                            <button type="button" class="qb-master-toggle-btn" onclick="toggleAllCourseSections('${course.code}', false)" title="Collapse all sections">
+                            <button type="button" class="qb-master-toggle-btn" onclick="toggleAllCourseSections('${course.code}', false, event)" title="Collapse all sections">
                                 <i class="fas fa-angles-up"></i> Collapse All
                             </button>
                         </div>
                     `;
-                    container.innerHTML = masterToolbar + sectionsHtml;
+                    handoffSkeletonToContent(container, masterToolbar + sectionsHtml);
+                    bindExamSolutionsOriginMenus();
                 }
             }
         }
@@ -10545,10 +11338,58 @@
             });
         }
 
+        function setUploadButtonProgress(btn, percent, labelText, state = 'uploading') {
+            if (!btn) return;
+            if (!btn.dataset.qbOrigHtml) {
+                btn.dataset.qbOrigHtml = btn.innerHTML;
+            }
+            const pct = Math.min(100, Math.max(0, Math.round(Number(percent) || 0)));
+            btn.classList.add('qb-btn-progress');
+            btn.classList.toggle('is-success', state === 'success');
+            btn.classList.toggle('is-error', state === 'error');
+            btn.style.setProperty('--qb-btn-pct', `${pct}%`);
+            btn.disabled = true;
+
+            const safeLabel = escapeHtml(labelText || (state === 'success' ? 'Submitted!' : 'Uploading...'));
+            const iconHtml = state === 'success'
+                ? '<i class="fas fa-check-circle"></i>'
+                : state === 'error'
+                    ? '<i class="fas fa-exclamation-triangle"></i>'
+                    : '<i class="fas fa-spinner fa-spin"></i>';
+
+            let fillEl = btn.querySelector('.qb-btn-progress-fill');
+            let labelEl = btn.querySelector('.qb-btn-progress-label');
+            if (!fillEl || !labelEl) {
+                btn.innerHTML = `<span class="qb-btn-progress-fill"></span><span class="qb-btn-progress-label">${iconHtml} <span>${safeLabel}</span> <strong style="margin-left:2px;">${pct}%</strong></span>`;
+            } else {
+                fillEl.style.width = `${pct}%`;
+                labelEl.innerHTML = `${iconHtml} <span>${safeLabel}</span> <strong style="margin-left:2px;">${pct}%</strong>`;
+            }
+        }
+
+        function restoreUploadProgressButton(btn, fallbackHtml) {
+            if (!btn) return;
+            const orig = btn.dataset.qbOrigHtml || fallbackHtml;
+            btn.classList.remove('qb-btn-progress', 'is-success', 'is-error');
+            btn.style.removeProperty('--qb-btn-pct');
+            btn.disabled = false;
+            if (orig !== undefined) {
+                btn.innerHTML = orig;
+                delete btn.dataset.qbOrigHtml;
+            }
+        }
+
+        window.setUploadButtonProgress = setUploadButtonProgress;
+        window.restoreUploadProgressButton = restoreUploadProgressButton;
+
         function updateUploadProgress(percent, statusText) {
+            const pct = Math.min(100, Math.max(0, Math.round(percent)));
+            const submitBtn = document.getElementById('submitUploadBtn');
+            if (submitBtn && submitBtn.disabled) {
+                setUploadButtonProgress(submitBtn, pct, statusText || 'Uploading...', pct >= 100 ? 'success' : 'uploading');
+            }
             const statusEl = document.getElementById('uploadStatus');
             if (!statusEl) return;
-            const pct = Math.min(100, Math.max(0, Math.round(percent)));
             statusEl.innerHTML = `
                 <div style="margin-top:0.75rem; width:100%; background:var(--surface-hover); border:1px solid var(--border); border-radius:var(--radius-md); padding:0.85rem 1rem;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; font-size:0.85rem; font-weight:600; color:var(--text-main);">
@@ -10814,8 +11655,7 @@
             }
             const btn = document.getElementById('submitUploadBtn');
             const status = document.getElementById('uploadStatus');
-            btn.disabled = true;
-            btn.innerText = 'Uploading...';
+            setUploadButtonProgress(btn, 4, 'Preparing...', 'uploading');
             status.innerHTML = '';
 
             try {
@@ -11138,8 +11978,7 @@
                     resetDropzone('mainFileDropzone', 'upMainFile', 'mainFileDropContent');
                     resetDropzone('solFileDropzone', 'upSolutionFile', 'solFileDropContent');
                     nextStep(1);
-                    btn.disabled = false;
-                    btn.innerText = 'Submit Material';
+                    restoreUploadProgressButton(btn, 'Submit Material');
                     status.innerHTML = '';
                 }, 2500);
 
@@ -11152,8 +11991,7 @@
                     showToast(msg, 'warning');
                 }
                 status.innerHTML = `<span style="color:var(--error)">Error: ${escapeHtml(msg)}</span>`;
-                btn.disabled = false;
-                btn.innerText = 'Submit Material';
+                restoreUploadProgressButton(btn, 'Submit Material');
             } finally {
                 BackgroundUploadManager.stop();
             }
@@ -16581,8 +17419,7 @@
                 e.preventDefault();
                 const btn = document.getElementById('btnSubmitSolution');
                 const status = document.getElementById('solUploadStatus');
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+                setUploadButtonProgress(btn, 8, 'Preparing solution...', 'uploading');
                 status.innerHTML = '';
 
                 try {
@@ -16606,9 +17443,11 @@
                     status.innerHTML = '<div style="font-size:0.8rem; color:var(--orange); margin-top:0.5rem;"><i class="fas fa-spinner fa-spin"></i> Uploading solution PDF to Cloudinary...</div>';
 
                     const solAsset = await uploadToCloudinary('solution', solFile, courseCode, `${examType} Solution`, (p) => {
+                        setUploadButtonProgress(btn, 10 + Math.round(p * 0.78), 'Uploading solution...', 'uploading');
                         BackgroundUploadManager.updateTitle(`[${p}%] Uploading solution...`);
                     });
 
+                    setUploadButtonProgress(btn, 92, 'Saving submission...', 'uploading');
                     status.innerHTML = '<div style="font-size:0.8rem; color:var(--success); margin-top:0.5rem;"><i class="fas fa-spinner fa-spin"></i> Submitting solution for admin review...</div>';
                     BackgroundUploadManager.updateTitle('Submitting solution...');
 
@@ -16631,6 +17470,7 @@
                         createdAt: serverTimestamp()
                     });
 
+                    setUploadButtonProgress(btn, 100, 'Submitted!', 'success');
                     status.innerHTML = '<div style="font-size:0.85rem; color:var(--success); font-weight:600; margin-top:0.5rem;">Solution submitted successfully for admin review!</div>';
                     BackgroundUploadManager.updateTitle('Solution Submitted!');
                     showToast('Solution submitted for admin review.', 'success');
@@ -16638,15 +17478,13 @@
                         solForm.reset();
                         resetDropzone('solUploadDropzone', 'solUploadFileInput', 'solUploadDropContent');
                         closeSolutionUploadModal();
-                        btn.disabled = false;
-                        btn.innerHTML = 'Submit Solution';
+                        restoreUploadProgressButton(btn, 'Submit Solution');
                         status.innerHTML = '';
                     }, 2000);
                 } catch (err) {
                     console.error('Solution upload failed:', err);
                     status.innerHTML = `<span style="color:var(--error); font-size:0.85rem;">Error: ${err.message}</span>`;
-                    btn.disabled = false;
-                    btn.innerHTML = 'Submit Solution';
+                    restoreUploadProgressButton(btn, 'Submit Solution');
                 } finally {
                     BackgroundUploadManager.stop();
                 }
@@ -18275,13 +19113,17 @@
                             throw new Error(`The file "${noteFile.name}" is ${(noteFile.size / (1024 * 1024)).toFixed(2)}MB, which exceeds the 5MB limit. Please upload to Google Drive and submit via Drive link.`);
                         }
 
-                        if (statusEl) {
+                        setUploadButtonProgress(submitBtn, 100, 'Note Submitted!', 'success');
+                    await new Promise(r => setTimeout(r, 700));
+                    if (statusEl) {
                             statusEl.innerHTML = '<div style="color:var(--primary); font-size:0.85rem;"><i class="fas fa-spinner fa-spin"></i> Uploading note file to Question Bank storage...</div>';
                         }
 
+                        setUploadButtonProgress(submitBtn, 12, 'Uploading note...', 'uploading');
                         const mainAsset = await uploadToCloudinary('note', noteFile, courseCode, title, (pct) => {
-                            submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading (${pct}%)...`;
+                            setUploadButtonProgress(submitBtn, 12 + Math.round(pct * 0.78), 'Uploading note...', 'uploading');
                         });
+                        setUploadButtonProgress(submitBtn, 94, 'Saving note...', 'uploading');
 
                         noteDoc = {
                             course: courseCode,
@@ -18364,6 +19206,8 @@
 
                     await addDoc(collection(db, QUESTION_COLLECTION), noteDoc);
 
+                    setUploadButtonProgress(submitBtn, 100, 'Note Submitted!', 'success');
+                    await new Promise(r => setTimeout(r, 700));
                     if (statusEl) {
                         const isDirectUpload = currentMethod === 'file';
                         statusEl.innerHTML = `
@@ -18390,6 +19234,8 @@
 
                 } catch (err) {
                     console.error('Note submission error:', err);
+                    setUploadButtonProgress(submitBtn, 100, 'Note Submitted!', 'success');
+                    await new Promise(r => setTimeout(r, 700));
                     if (statusEl) {
                         statusEl.innerHTML = `
                             <div style="background:rgba(239,68,68,0.1); border:1px solid #ef4444; border-radius:0.5rem; padding:0.85rem; color:#b91c1c; font-size:0.85rem;">
@@ -18399,8 +19245,7 @@
                     }
                     showToast(err.message || 'Error submitting note', 'error');
                 } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Note for Admin Review';
+                    restoreUploadProgressButton(submitBtn, '<i class="fas fa-paper-plane"></i> Submit Note for Admin Review');
                 }
             });
         }
@@ -19019,7 +19864,7 @@
                 }
 
                 isUploadingDirect = true;
-                if (directBtnSubmit) directBtnSubmit.style.display = 'none';
+                setUploadButtonProgress(directBtnSubmit, 4, `Preparing ${selectedItems.length} file(s)...`, 'uploading');
                 if (directBtnReset) directBtnReset.disabled = true;
                 directUploadProgressArea.style.display = 'block';
                 directConsoleLog.innerHTML = `<div style="color:#60a5fa;">[START] Starting submission of ${selectedItems.length} questions for Admin review...</div>`;
@@ -19042,6 +19887,7 @@
                         const item = selectedItems[i];
                         const percent = Math.round(((i) / selectedItems.length) * 100);
 
+                        setUploadButtonProgress(directBtnSubmit, Math.max(5, percent), `Uploading ${i + 1}/${selectedItems.length}`, 'uploading');
                         directProgressPercent.textContent = `${percent}%`;
                         directProgressFill.style.width = `${percent}%`;
                         directProgressLabel.innerHTML = `<i class="fas fa-spinner fa-spin"></i> [${i + 1}/${selectedItems.length}] Processing ${item.courseCode} ${item.examType}...`;
@@ -19060,7 +19906,11 @@
                                 item.file,
                                 item.courseCode,
                                 item.topic,
-                                null,
+                                (p) => {
+                                    const fileShare = ((i + (p / 100)) / selectedItems.length) * 90;
+                                    const combinedPct = Math.round(5 + fileShare);
+                                    setUploadButtonProgress(directBtnSubmit, combinedPct, `Uploading ${i + 1}/${selectedItems.length}`, 'uploading');
+                                },
                                 logStatus
                             );
                             const materialAssets = [mainAsset];
@@ -19155,6 +20005,14 @@
 
                 directConsoleLog.innerHTML += `<div style="color:#34d399; font-weight:bold; margin-top:0.4rem;">[DONE] Direct submission complete: ${successCount} sent for Admin review, ${failureCount} errors. Items removed from queue.</div>`;
                 directConsoleLog.scrollTop = directConsoleLog.scrollHeight;
+
+                setUploadButtonProgress(directBtnSubmit, 100, `Submitted ${successCount}/${selectedItems.length}`, failureCount > 0 && successCount === 0 ? 'error' : 'success');
+                setTimeout(() => {
+                    if (directBtnSubmit && !isUploadingDirect) {
+                        restoreUploadProgressButton(directBtnSubmit);
+                        updateDirectSelectedCount();
+                    }
+                }, 1800);
 
                 showToast(`Direct upload complete! ${successCount} question(s) submitted for Admin approval.`, successCount > 0 ? 'success' : 'error');
                 updateDirectSelectedCount();
@@ -19454,6 +20312,7 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <span class="mobile-nav-glide-pill" id="mobileNavGlidePill" aria-hidden="true"></span>
         <a href="#dashboard" class="bottom-nav-item active" data-page="dashboard">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>Home</span>
@@ -20458,6 +21317,7 @@
                         el.classList.remove('qb-reveal-pending', 'qb-reveal-visible', 'qb-reveal-item');
                         el.style.removeProperty('--qb-reveal-delay');
                     }
+                    if (el.classList.contains('qb-skeleton-card') || el.classList.contains('qb-skeleton-row') || el.classList.contains('qb-skeleton-section') || el.classList.contains('qb-skeleton-ghost-layer')) continue;
                     if (el.dataset.qbRevealed === '1' || pendingSet.has(el)) continue;
 
                     // Prevent background Firestore refreshes from re-animating already settled grids
@@ -20611,6 +21471,143 @@
             } else {
                 scanActivePageReveals(false);
             }
+        })();
+
+        // =========================================================
+        // NAVBAR TAP PILL GLIDE + MAGNETIC UPLOAD BUTTONS CONTROLLER
+        // =========================================================
+        (function initNavGlideAndMagnetics() {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let desktopInitialized = false;
+            let mobileInitialized = false;
+
+            function positionDesktopPill(instant = false) {
+                const nav = document.getElementById('navLinks');
+                const pill = document.getElementById('navGlidePill');
+                if (!nav || !pill) return;
+                const activeLink = nav.querySelector('.nav-link.active');
+                if (!activeLink || nav.offsetWidth === 0) return;
+
+                if (instant || !desktopInitialized || reducedMotion) {
+                    pill.classList.remove('is-ready');
+                } else {
+                    pill.classList.add('is-ready');
+                }
+
+                nav.classList.add('has-glide-pill');
+                const navRect = nav.getBoundingClientRect();
+                const linkRect = activeLink.getBoundingClientRect();
+                const x = linkRect.left - navRect.left;
+                const y = linkRect.top - navRect.top;
+                pill.style.width = `${linkRect.width.toFixed(1)}px`;
+                pill.style.height = `${linkRect.height.toFixed(1)}px`;
+                pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+                pill.style.opacity = '1';
+
+                if (!desktopInitialized) {
+                    desktopInitialized = true;
+                    requestAnimationFrame(() => pill.classList.add('is-ready'));
+                }
+            }
+
+            function positionMobilePill(instant = false) {
+                const dock = document.getElementById('mobileBottomNav');
+                const pill = document.getElementById('mobileNavGlidePill');
+                if (!dock || !pill) return;
+                const activeItem = dock.querySelector('.bottom-nav-item.active');
+                if (!activeItem || dock.offsetWidth === 0) return;
+
+                if (instant || !mobileInitialized || reducedMotion) {
+                    pill.classList.remove('is-ready');
+                } else {
+                    pill.classList.add('is-ready');
+                }
+
+                dock.classList.add('has-glide-pill');
+                pill.style.width = `${activeItem.offsetWidth}px`;
+                pill.style.height = `${activeItem.offsetHeight}px`;
+                pill.style.transform = `translate3d(${activeItem.offsetLeft}px, ${activeItem.offsetTop}px, 0) scale(1.12)`;
+                pill.style.opacity = '1';
+
+                if (!mobileInitialized) {
+                    mobileInitialized = true;
+                    requestAnimationFrame(() => pill.classList.add('is-ready'));
+                }
+            }
+
+            window.updateNavbarGlidePills = function(instant = false) {
+                requestAnimationFrame(() => {
+                    positionDesktopPill(instant);
+                    positionMobilePill(instant);
+                });
+            };
+
+            window.addEventListener('resize', () => window.updateNavbarGlidePills(true), { passive: true });
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => window.updateNavbarGlidePills(true));
+            }
+            window.updateNavbarGlidePills(true);
+
+            // Magnetic pull physics on Upload Questions buttons
+            function initMagneticButtons() {
+                if (reducedMotion) return;
+                const selectors = [
+                    '#page-upload .btn-primary',
+                    '#page-upload #btn-mode-direct-upload',
+                    '#page-upload #btn-mode-notes-upload',
+                    '#page-upload #btn-mode-manual-upload',
+                    '#page-upload #btn-open-user-zip',
+                    '#direct-btn-add-another-file',
+                    '#direct-btn-submit',
+                    '#submitUploadBtn',
+                    '#notesBtnSubmit',
+                    '#btnSubmitSolution',
+                    '#user-btn-start-zip-upload'
+                ];
+                const buttons = document.querySelectorAll(selectors.join(', '));
+                buttons.forEach((btn) => {
+                    if (btn.dataset.magneticBound === '1') return;
+                    btn.dataset.magneticBound = '1';
+                    btn.classList.add('qb-magnetic-btn');
+
+                    const resetMagnet = () => {
+                        btn.classList.remove('is-magnet-tracking');
+                        btn.style.setProperty('--mag-x', '0px');
+                        btn.style.setProperty('--mag-y', '0px');
+                        btn.style.setProperty('--mag-ix', '0px');
+                        btn.style.setProperty('--mag-iy', '0px');
+                    };
+
+                    btn.addEventListener('pointermove', (ev) => {
+                        if (ev.pointerType === 'touch' || btn.disabled || btn.classList.contains('qb-btn-progress')) {
+                            resetMagnet();
+                            return;
+                        }
+                        const rect = btn.getBoundingClientRect();
+                        if (!rect.width || !rect.height) return;
+                        const relX = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
+                        const relY = ((ev.clientY - rect.top) / rect.height - 0.5) * 2;
+                        const pullX = Math.max(-9, Math.min(9, relX * 8));
+                        const pullY = Math.max(-7, Math.min(7, relY * 6));
+                        btn.classList.add('is-magnet-tracking');
+                        btn.style.setProperty('--mag-x', `${pullX.toFixed(2)}px`);
+                        btn.style.setProperty('--mag-y', `${pullY.toFixed(2)}px`);
+                        btn.style.setProperty('--mag-ix', `${(pullX * 0.28).toFixed(2)}px`);
+                        btn.style.setProperty('--mag-iy', `${(pullY * 0.28).toFixed(2)}px`);
+                    });
+
+                    btn.addEventListener('pointerleave', resetMagnet);
+                    btn.addEventListener('pointercancel', resetMagnet);
+                    btn.addEventListener('blur', resetMagnet);
+                });
+            }
+
+            initMagneticButtons();
+            document.addEventListener('click', (ev) => {
+                if (ev.target.closest('#btn-mode-direct-upload, #btn-mode-notes-upload, #btn-mode-manual-upload, #btn-open-user-zip')) {
+                    setTimeout(initMagneticButtons, 30);
+                }
+            });
         })();
     </script>
 </body>
