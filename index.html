@@ -5387,6 +5387,41 @@
         .qb-fav-header-btn {
             position: relative;
             overflow: visible;
+            color: var(--text-muted);
+        }
+
+        .fav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease, transform 160ms ease;
+        }
+
+        .resource-card .fav-btn {
+            color: #64748b;
+            border-color: #cbd5e1 !important;
+        }
+
+        .resource-card .fav-btn:hover {
+            color: #334155;
+            border-color: #94a3b8 !important;
+            background: var(--surface-2) !important;
+        }
+
+        [data-theme="dark"] .resource-card .fav-btn {
+            color: #cbd5e1;
+            border-color: rgba(203, 213, 225, 0.35) !important;
+        }
+
+        [data-theme="dark"] .resource-card .fav-btn:hover {
+            color: #f8fafc;
+            border-color: rgba(248, 250, 252, 0.55) !important;
+            background: rgba(148, 163, 184, 0.14) !important;
+        }
+
+        .resource-card .fav-btn.active {
+            border-color: rgba(239, 68, 68, 0.48) !important;
+            background: rgba(239, 68, 68, 0.08) !important;
         }
 
         .qb-fav-header-btn {
